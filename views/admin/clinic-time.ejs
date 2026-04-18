@@ -1,0 +1,287 @@
+<div class="space-y-6">
+
+  <!-- Week selector + create -->
+  <div class="bg-white border border-slate-200 rounded-2xl p-4">
+    <div class="flex flex-col md:flex-row md:items-end gap-3 justify-between">
+      <div>
+        <div class="text-sm text-slate-500">目前顯示</div>
+        <div class="font-semibold">
+          <%= startDate %> ～ <%= endDate %> 門診時刻表
+        </div>
+      </div>
+
+<div class="flex gap-2 items-center">
+  <form class="flex gap-2 items-center" method="POST" action="/admin/clinic-time/active">
+    <select name="week_id" class="border rounded-lg px-3 py-2">
+      <% weeks.forEach(w => { %>
+        <option value="<%= w.id %>" <%= w.id === week.id ? "selected" : "" %>>
+          <%= w.start_date %><%= w.is_active ? " (active)" : "" %>
+        </option>
+      <% }) %>
+    </select>
+    <button class="px-4 py-2 rounded-lg bg-slate-900 text-white">切換</button>
+  </form>
+
+  <form method="POST" action="/admin/clinic-time/weeks/<%= week.id %>/delete"
+        onsubmit="return confirm('確定要刪除這一週嗎？(會連同該週的時段與格子內容一起刪除)');">
+    <button class="px-4 py-2 rounded-lg border border-red-300 text-red-700 hover:bg-red-50">
+      刪除這週
+    </button>
+  </form>
+</div>
+
+    </div>
+
+    <div class="mt-4 border-t pt-4">
+      <form class="grid md:grid-cols-3 gap-3 items-end" method="POST" action="/admin/clinic-time/weeks">
+        <div>
+          <label class="block text-sm text-slate-600 mb-1">新增一週（start_date=週一）</label>
+          <input type="date" name="start_date" class="w-full border rounded-lg px-3 py-2" required />
+        </div>
+
+        <div>
+          <label class="block text-sm text-slate-600 mb-1">複製自（可選）</label>
+          <select name="copy_from_week_id" class="w-full border rounded-lg px-3 py-2">
+            <option value="">不複製（空白週）</option>
+            <% weeks.forEach(w => { %>
+              <option value="<%= w.id %>"><%= w.start_date %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <button class="px-4 py-2 rounded-lg bg-primary text-white font-medium">建立</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Items quick link -->
+  <div class="flex items-center justify-between">
+    <div class="text-slate-600">格子內容用下拉選擇（來源：選項庫）</div>
+    <a href="/admin/clinic-time/items" class="text-primary font-medium hover:underline">管理選項庫 →</a>
+  </div>
+
+  <!-- Save form -->
+  <form method="POST" action="/admin/clinic-time/save" class="space-y-6">
+  <!-- 看診進度開關 -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-4">
+      <div class="font-semibold mb-2">目前看診進度</div>
+    
+      <label class="inline-flex items-center gap-3 cursor-pointer">
+        <input type="hidden" name="show_live_progress" value="0">
+      
+        <input
+          type="checkbox"
+          name="show_live_progress"
+          value="1"
+          <%= Number(show_live_progress ?? 1) === 1 ? "checked" : "" %>
+          class="h-4 w-4"
+        >
+      
+        <span class="text-sm text-slate-700">
+          顯示前台「目前看診進度」
+        </span>
+      </label>
+    
+      <div class="text-xs text-slate-500 mt-1">
+        關閉後，前台將不顯示看診進度區塊
+      </div>
+    
+      <div class="mt-4 flex justify-end">
+        <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-medium">
+          儲存
+        </button>
+      </div>
+    </div>
+    
+    <!-- Slots -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-4">
+      <div class="font-semibold mb-3">早 / 午 / 晚診 時段設定</div>
+
+      <% 
+        const slotMap = {};
+        (slots || []).forEach(s => slotMap[s.slot_key] = s);
+        const sM = slotMap.morning || {label:"早診",start_time:"08:30",end_time:"12:00"};
+        const sA = slotMap.afternoon || {label:"午診",start_time:"15:00",end_time:"18:00"};
+        const sE = slotMap.evening || {label:"晚診",start_time:"18:00",end_time:"21:00"};
+      %>
+
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="border rounded-xl p-3">
+          <div class="text-sm text-slate-500 mb-2">早診</div>
+          <div class="grid grid-cols-3 gap-2">
+            <input name="slot_label_morning" class="border rounded-lg px-2 py-2" value="<%= sM.label %>"/>
+            <input name="slot_start_morning" type="time" class="border rounded-lg px-2 py-2" value="<%= sM.start_time %>" required />
+            <input name="slot_end_morning" type="time" class="border rounded-lg px-2 py-2" value="<%= sM.end_time %>" required />
+          </div>
+        </div>
+
+        <div class="border rounded-xl p-3">
+          <div class="text-sm text-slate-500 mb-2">午診</div>
+          <div class="grid grid-cols-3 gap-2">
+            <input name="slot_label_afternoon" class="border rounded-lg px-2 py-2" value="<%= sA.label %>"/>
+            <input name="slot_start_afternoon" type="time" class="border rounded-lg px-2 py-2" value="<%= sA.start_time %>" required />
+            <input name="slot_end_afternoon" type="time" class="border rounded-lg px-2 py-2" value="<%= sA.end_time %>" required />
+          </div>
+        </div>
+
+        <div class="border rounded-xl p-3">
+          <div class="text-sm text-slate-500 mb-2">晚診</div>
+          <div class="grid grid-cols-3 gap-2">
+            <input name="slot_label_evening" class="border rounded-lg px-2 py-2" value="<%= sE.label %>"/>
+            <input name="slot_start_evening" type="time" class="border rounded-lg px-2 py-2" value="<%= sE.start_time %>" required />
+            <input name="slot_end_evening" type="time" class="border rounded-lg px-2 py-2" value="<%= sE.end_time %>" required />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 overflow-x-auto">
+      <div class="font-semibold mb-3">本週排班（用下拉選）</div>
+
+      <%
+        const gridMap2 = {};
+        (grid || []).forEach(r => {
+          gridMap2[`${r.slot_key}_${r.dow}`] = r;
+        });
+        const dowLabels = ["一","二","三","四","五","六","日"];
+        const slotOrder = [
+          { key: "morning", label: (sM.label || "早診") },
+          { key: "afternoon", label: (sA.label || "午診") },
+          { key: "evening", label: (sE.label || "晚診") },
+        ];
+      %>
+
+      <table class="min-w-[980px] w-full border border-slate-200 rounded-xl overflow-hidden">
+        <thead class="bg-slate-50">
+          <tr>
+            <th class="border border-slate-200 p-2 w-40 text-left">時段</th>
+            <% for (let d=1; d<=7; d++) { %>
+              <th class="border border-slate-200 p-2 text-center">週<%= dowLabels[d-1] %></th>
+            <% } %>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% slotOrder.forEach(s => { %>
+            <tr>
+              <td class="border border-slate-200 p-2">
+                <div class="font-medium"><%= s.label %></div>
+                <div class="text-xs text-slate-500">
+                  <% if (s.key === 'morning') { %><%= sM.start_time %>–<%= sM.end_time %><% } %>
+                  <% if (s.key === 'afternoon') { %><%= sA.start_time %>–<%= sA.end_time %><% } %>
+                  <% if (s.key === 'evening') { %><%= sE.start_time %>–<%= sE.end_time %><% } %>
+                </div>
+              </td>
+
+              <% for (let d=1; d<=7; d++) { 
+                   const r = gridMap2[`${s.key}_${d}`] || {};
+                   const selected = r.item_id || "";
+                   const note = r.override_note || "";
+              %>
+                <td class="border border-slate-200 p-2 align-top">
+                  <select name="cell_<%= s.key %>_<%= d %>" class="w-full border rounded-lg px-2 py-2 text-sm">
+                    <option value="">（空白）</option>
+                    <% items.forEach(it => { %>
+                      <option value="<%= it.id %>" <%= String(it.id) === String(selected) ? "selected" : "" %>>
+                        <%= it.name %><%= it.note ? "｜" + it.note : "" %>
+                      </option>
+                    <% }) %>
+                  </select>
+
+                  <input
+                    name="note_<%= s.key %>_<%= d %>"
+                    value="<%= note %>"
+                    placeholder="覆寫附註（可空）"
+                    class="mt-2 w-full border rounded-lg px-2 py-2 text-sm"
+                  />
+                </td>
+              <% } %>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+
+      <div class="mt-4 flex justify-end">
+        <button class="px-5 py-2 rounded-lg bg-slate-900 text-white font-medium">儲存</button>
+      </div>
+    </div>
+
+  </form>
+
+  <!-- Notes -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-4">
+      <div class="flex items-center justify-between">
+        <div class="font-semibold">掛號注意事項</div>
+      </div>
+
+      <!-- 新增 -->
+      <form method="POST" action="/admin/clinic-time/notes" class="mt-4 grid md:grid-cols-6 gap-3 items-end">
+        <div class="md:col-span-4">
+          <label class="block text-sm text-slate-600 mb-1">內容</label>
+          <input name="text" class="w-full border rounded-lg px-3 py-2" placeholder="請輸入注意事項..." required />
+        </div>
+
+        <div>
+          <label class="block text-sm text-slate-600 mb-1">排序</label>
+          <input name="sort_order" type="number" class="w-full border rounded-lg px-3 py-2" value="0" />
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label class="inline-flex items-center gap-2 text-sm text-slate-700">
+            <input type="checkbox" name="is_important" value="1" />
+            重要
+          </label>
+          <button class="ml-auto px-4 py-2 rounded-lg bg-primary text-white font-medium">新增</button>
+        </div>
+      </form>
+
+      <!-- 列表 -->
+      <div class="mt-4 overflow-x-auto">
+        <table class="min-w-[980px] w-full border border-slate-200 rounded-xl overflow-hidden">
+          <thead class="bg-slate-50">
+            <tr>
+              <th class="border p-2 w-16 text-left">ID</th>
+              <th class="border p-2 text-left">內容</th>
+              <th class="border p-2 w-24 text-center">重要</th>
+              <th class="border p-2 w-24 text-center">排序</th>
+              <th class="border p-2 w-28 text-center">操作</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <% (notes || []).forEach(n => { %>
+              <tr>
+                <form method="POST" action="/admin/clinic-time/notes/<%= n.id %>/update">
+                  <td class="border p-2"><%= n.id %></td>
+
+                  <td class="border p-2">
+                    <input name="text" class="w-full border rounded-lg px-2 py-2" value="<%= n.text %>" />
+                  </td>
+
+                  <td class="border p-2 text-center">
+                    <input type="checkbox" name="is_important" value="1" <%= n.is_important ? "checked" : "" %> />
+                  </td>
+
+                  <td class="border p-2 text-center">
+                    <input name="sort_order" type="number" class="w-24 border rounded-lg px-2 py-2 text-center" value="<%= n.sort_order %>" />
+                  </td>
+
+                  <td class="border p-2 text-center">
+                    <button class="px-3 py-2 rounded-lg bg-slate-900 text-white">存</button>
+                </form>
+
+                    <form method="POST" action="/admin/clinic-time/notes/<%= n.id %>/delete"
+                          class="inline"
+                          onsubmit="return confirm('確定刪除這條注意事項？');">
+                      <button class="ml-2 px-3 py-2 rounded-lg border border-red-300 text-red-700 hover:bg-red-50">刪</button>
+                    </form>
+                  </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+</div>

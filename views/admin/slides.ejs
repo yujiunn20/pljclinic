@@ -1,0 +1,77 @@
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-xl font-semibold">首頁輪播</h1>
+    <p class="text-slate-500 text-sm mt-1">管理首頁輪播圖、連結與上下架</p>
+  </div>
+  <a href="/admin/slides/new" class="px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800">新增輪播</a>
+</div>
+
+<% if (saved) { %>
+  <div class="mb-4 rounded-lg bg-emerald-50 text-emerald-800 px-4 py-3 text-sm">已儲存</div>
+<% } %>
+<% if (err) { %>
+  <div class="mb-4 rounded-lg bg-rose-50 text-rose-800 px-4 py-3 text-sm">錯誤：<%= err %></div>
+<% } %>
+
+<div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-slate-600">
+      <tr>
+        <th class="p-3 text-left">圖</th>
+        <th class="p-3 text-left">標題</th>
+        <th class="p-3 text-left">連結</th>
+        <th class="p-3 text-center">排序</th>
+        <th class="p-3 text-center">狀態</th>
+        <th class="p-3 text-right">操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% (slides || []).forEach(s => { %>
+        <tr class="border-t">
+          <td class="p-3">
+            <% if (s.image_path) { %>
+              <img src="<%= s.image_path %>" class="w-20 h-12 object-cover rounded-md border" />
+            <% } %>
+          </td>
+          <td class="p-3">
+            <div class="font-medium text-slate-900"><%= s.title || '(未命名)' %></div>
+            <% if (s.subtitle) { %><div class="text-slate-500 text-xs mt-1"><%= s.subtitle %></div><% } %>
+          </td>
+          <td class="p-3 text-slate-700">
+            <div class="text-xs">
+              <span class="px-2 py-1 rounded bg-slate-100"><%= s.link_type %></span>
+              <% if (s.link_value) { %>
+                <span class="ml-2"><%= s.link_value %></span>
+              <% } %>
+            </div>
+          </td>
+          <td class="p-3 text-center"><%= s.sort_order || 0 %></td>
+          <td class="p-3 text-center">
+            <% if (Number(s.is_active) === 1) { %>
+              <span class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 text-xs">上架</span>
+            <% } else { %>
+              <span class="px-2 py-1 rounded bg-slate-100 text-slate-600 text-xs">下架</span>
+            <% } %>
+          </td>
+          <td class="p-3 text-right space-x-2">
+            <a href="/admin/slides/<%= s.id %>/edit" class="px-3 py-1.5 rounded-lg border hover:bg-slate-50">編輯</a>
+
+            <form method="POST" action="/admin/slides/<%= s.id %>/toggle" class="inline">
+              <button class="px-3 py-1.5 rounded-lg border hover:bg-slate-50" type="submit">
+                <%= Number(s.is_active) === 1 ? "下架" : "上架" %>
+              </button>
+            </form>
+
+            <form method="POST" action="/admin/slides/<%= s.id %>/delete" class="inline" onsubmit="return confirm('確定要刪除這張輪播？')">
+              <button class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50" type="submit">刪除</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+
+      <% if (!slides || slides.length === 0) { %>
+        <tr><td class="p-6 text-center text-slate-500" colspan="6">目前沒有輪播，先新增一張吧。</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>

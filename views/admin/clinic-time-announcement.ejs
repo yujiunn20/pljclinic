@@ -1,0 +1,84 @@
+<div class="space-y-4">
+  <% if (saved) { %>
+    <div class="p-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
+      已儲存
+    </div>
+  <% } %>
+
+  <div class="bg-white border border-slate-200 rounded-2xl p-4">
+    <div class="font-semibold mb-3">選擇週</div>
+
+    <form method="GET" action="/admin/clinic-time/announcement" class="flex gap-2 items-center">
+      <select name="week_id" class="border rounded-lg px-3 py-2">
+        <% weeks.forEach(w => { %>
+          <option value="<%= w.id %>" <%= w.id === week.id ? "selected" : "" %>>
+            <%= w.start_date %><%= w.is_active ? " (active)" : "" %>
+          </option>
+        <% }) %>
+      </select>
+      <button class="px-4 py-2 rounded-lg bg-slate-900 text-white">切換</button>
+    </form>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-2xl p-4">
+    <div class="font-semibold mb-3">公告設定</div>
+
+    <form method="POST" action="/admin/clinic-time/announcement/save" class="grid md:grid-cols-6 gap-3 items-end">
+      <input type="hidden" name="week_id" value="<%= week.id %>">
+
+      <div class="md:col-span-4">
+        <label class="block text-sm text-slate-600 mb-1">標題</label>
+        <input name="title" class="w-full border rounded-lg px-3 py-2"
+               value="<%= ann?.title || '本週門診異動公告' %>">
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label class="inline-flex items-center gap-2 text-sm text-slate-700">
+          <input type="checkbox" name="is_published" value="1" <%= ann?.is_published ? "checked" : "" %> />
+          顯示
+        </label>
+      </div>
+
+      <div class="text-right">
+        <button class="px-4 py-2 rounded-lg bg-primary text-white font-medium">儲存</button>
+      </div>
+    </form>
+
+    <div class="mt-4 text-sm text-slate-600">
+      沒有上傳任何圖片時，前台「本週異動公告」區塊會不顯示（我們下一步會接前台讀 DB）。
+    </div>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-2xl p-4">
+    <div class="font-semibold mb-3">圖片（可多張）</div>
+
+    <form method="POST" action="/admin/clinic-time/announcement/upload" enctype="multipart/form-data"
+          class="flex gap-3 items-center">
+      <input type="hidden" name="week_id" value="<%= week.id %>">
+      <input type="file" name="images" multiple accept="image/*" class="block">
+      <button class="px-4 py-2 rounded-lg bg-slate-900 text-white">上傳</button>
+    </form>
+
+    <div class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+      <% (images || []).forEach(img => { %>
+        <div class="border rounded-xl overflow-hidden">
+          <div class="aspect-[4/3] bg-slate-50">
+            <img src="<%= img.image_path %>" class="w-full h-full object-cover" />
+          </div>
+
+          <div class="p-2 flex items-center justify-between">
+            <div class="text-xs text-slate-500">#<%= img.id %></div>
+
+            <form method="POST" action="/admin/clinic-time/announcement/images/<%= img.id %>/delete"
+                  onsubmit="return confirm('確定刪除這張圖？');">
+              <input type="hidden" name="week_id" value="<%= week.id %>">
+              <button class="px-3 py-1.5 rounded-lg border border-red-300 text-red-700 hover:bg-red-50 text-sm">
+                刪除
+              </button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</div>

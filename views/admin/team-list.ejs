@@ -1,0 +1,74 @@
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-bold">醫療團隊</h1>
+    <p class="text-slate-600 mt-1">管理成員、設定主角、啟用/停用。</p>
+  </div>
+  <a href="/admin/team/new" class="px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800">+ 新增成員</a>
+</div>
+
+<% if (saved) { %>
+  <div class="mb-4 p-3 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">已儲存</div>
+<% } %>
+
+<div class="overflow-x-auto bg-white rounded-xl border">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50">
+      <tr>
+        <th class="p-3 text-left">排序</th>
+        <th class="p-3 text-left">照片</th>
+        <th class="p-3 text-left">姓名</th>
+        <th class="p-3 text-left">職種/職稱</th>
+        <th class="p-3 text-left">狀態</th>
+        <th class="p-3 text-left">主角</th>
+        <th class="p-3 text-right">操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% members.forEach(m => { %>
+        <tr class="border-t">
+<td class="p-3 text-slate-700">
+  <%= m.sort_order %>
+</td>
+
+          <td class="p-3">
+            <img src="<%= m.photo_path %>" alt="" class="w-12 h-12 rounded-full object-cover border">
+          </td>
+          <td class="p-3 font-medium"><%= m.name %></td>
+          <td class="p-3 text-slate-700">
+            <div><%= m.role_title || "" %></div>
+            <div class="text-xs text-slate-500"><%= m.subtitle || "" %></div>
+          </td>
+          <td class="p-3">
+            <% if (m.is_active) { %>
+              <span class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">啟用</span>
+            <% } else { %>
+              <span class="px-2 py-1 rounded bg-slate-50 text-slate-600 border">停用</span>
+            <% } %>
+          </td>
+          <td class="p-3">
+            <% if (m.is_featured) { %>
+              <span class="px-2 py-1 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">主角</span>
+            <% } else { %>
+              <span class="text-slate-400">—</span>
+            <% } %>
+          </td>
+          <td class="p-3 text-right space-x-2">
+            <a class="text-slate-900 hover:underline" href="/admin/team/<%= m.id %>/edit">編輯</a>
+
+            <form class="inline" method="POST" action="/admin/team/<%= m.id %>/toggle">
+              <button class="text-slate-600 hover:underline" type="submit"><%= m.is_active ? "停用" : "啟用" %></button>
+            </form>
+
+            <form class="inline" method="POST" action="/admin/team/<%= m.id %>/feature">
+              <button class="text-indigo-700 hover:underline" type="submit">設為主角</button>
+            </form>
+
+            <form class="inline" method="POST" action="/admin/team/<%= m.id %>/delete" onsubmit="return confirm('確定刪除？')">
+              <button class="text-rose-700 hover:underline" type="submit">刪除</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

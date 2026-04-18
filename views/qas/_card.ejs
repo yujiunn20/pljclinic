@@ -1,0 +1,57 @@
+<%
+  // meta 可自訂外觀（可被 content.mediaKey 覆蓋）
+  const mediaKey = (data && data.mediaKey) ? String(data.mediaKey) : null;
+
+  const MEDIA = {
+    question: { bandBg:"bg-slate-50", iconColor:"text-slate-400", tagBg:"bg-slate-200", tagText:"text-slate-700", icon:"fas fa-question-circle" },
+    calendar: { bandBg:"bg-teal-50", iconColor:"text-teal-500", tagBg:"bg-teal-100", tagText:"text-teal-700", icon:"fas fa-calendar-check" },
+    idcard:   { bandBg:"bg-teal-50", iconColor:"text-teal-500", tagBg:"bg-teal-100", tagText:"text-teal-700", icon:"fas fa-id-card" },
+    tag:      { bandBg:"bg-slate-50", iconColor:"text-slate-400", tagBg:"bg-slate-200", tagText:"text-slate-700", icon:"fas fa-tag" },
+    coins:    { bandBg:"bg-blue-50", iconColor:"text-blue-400", tagBg:"bg-blue-100", tagText:"text-blue-700", icon:"fas fa-coins" },
+  };
+
+  const base = meta || {};
+  const picked = (mediaKey && MEDIA[mediaKey]) ? MEDIA[mediaKey] : {};
+
+  const icon = picked.icon || base.icon || "fas fa-question-circle";
+  const bandBg = picked.bandBg || base.bandBg || "bg-slate-50";
+  const iconColor = picked.iconColor || base.iconColor || "text-slate-400";
+  const tagBg = picked.tagBg || base.tagBg || "bg-slate-200";
+  const tagText = picked.tagText || base.tagText || "text-slate-700";
+
+  const footerHtml = (data && data.footer_html) ? String(data.footer_html) : "";
+
+  // updated_at 如果沒有就不顯示
+  const updated = q.updated_at ? String(q.updated_at).slice(0, 10).replaceAll("-", ".") : "";
+%>
+
+<article class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden hover-lift flex flex-col md:flex-row">
+  <div class="md:w-1/4 <%= bandBg %> flex items-center justify-center p-6 md:p-0 border-b md:border-b-0 md:border-r border-slate-100">
+    <i class="<%= icon %> text-4xl <%= iconColor %> opacity-80"></i>
+  </div>
+
+  <div class="p-6 md:p-8 flex-1">
+    <div class="flex items-center gap-3 mb-3">
+      <% if (q.category) { %>
+        <span class="<%= tagBg %> <%= tagText %> text-xs px-2 py-1 rounded font-medium"><%= q.category %></span>
+      <% } %>
+      <% if (updated) { %>
+        <span class="text-slate-400 text-xs"><i class="far fa-clock mr-1"></i>更新於 <%= updated %></span>
+      <% } %>
+    </div>
+
+    <h2 class="text-xl font-bold text-slate-800 mb-3 hover:text-teal-600 transition cursor-pointer">
+      Q: <%= q.title %>
+    </h2>
+
+    <div class="prose prose-slate text-slate-600 leading-relaxed w-full">
+      <%- bodyHtml %>
+    </div>
+
+    <% if (footerHtml && footerHtml.trim()) { %>
+      <div class="mt-4 text-sm text-slate-500 bg-slate-50 p-3 rounded-lg border-l-4 border-slate-300">
+        <%- footerHtml %>
+      </div>
+    <% } %>
+  </div>
+</article>

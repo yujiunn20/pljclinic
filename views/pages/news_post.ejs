@@ -1,0 +1,364 @@
+<%
+  function fmtDate(iso){
+    if (!iso) return "";
+    try { return new Date(iso).toLocaleDateString("zh-TW", { year:"numeric", month:"long", day:"numeric" }); }
+    catch(e){ return ""; }
+  }
+
+  function normalizeEmbedUrl(url){
+    if (!url) return "";
+
+    let v = String(url).trim();
+
+    // YouTube watch -> embed
+    if (v.includes("youtube.com/watch")) {
+      const match = v.match(/[?&]v=([^&]+)/);
+      if (match && match[1]) {
+        return `https://www.youtube.com/embed/${match[1]}`;
+      }
+    }
+
+    // youtu.be -> embed
+    if (v.includes("youtu.be/")) {
+      const match = v.match(/youtu\.be\/([^?&/]+)/);
+      if (match && match[1]) {
+        return `https://www.youtube.com/embed/${match[1]}`;
+      }
+    }
+
+    // YouTube shorts -> embed
+    if (v.includes("youtube.com/shorts/")) {
+      const match = v.match(/youtube\.com\/shorts\/([^?&/]+)/);
+      if (match && match[1]) {
+        return `https://www.youtube.com/embed/${match[1]}`;
+      }
+    }
+
+    return v;
+  }
+%>
+
+<style>
+  #news-post-page .ql-size-small {
+    font-size: 0.75em;
+  }
+
+  #news-post-page .ql-size-large {
+    font-size: 1.5em;
+  }
+
+  #news-post-page .ql-size-huge {
+    font-size: 2.5em;
+  }
+</style>
+
+<div
+  id="news-post-page"
+  class="max-w-6xl mx-auto px-4 lg:px-8 py-10"
+  data-share-title="<%= post.title || '' %>"
+  data-share-text="<%= post.excerpt || post.title || '' %>"
+>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+    <!-- 主內容 -->
+    <main class="lg:col-span-8">
+      <div class="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
+
+        <% if (post.cover_image_path) { %>
+          <div class="h-64 bg-slate-200">
+            <img src="<%= post.cover_image_path %>" alt="<%= post.title %>" class="w-full h-full object-contain bg-[#a9c9c2]">          </div>
+        <% } %>
+
+        <div class="p-7">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <% if (post.category_name) { %>
+              <span class="<%= post.category_color || 'bg-brand-600' %> text-white text-xs font-bold px-3 py-1 rounded-full">
+                <%= post.category_name %>
+              </span>
+            <% } %>
+            <span class="text-sm text-slate-400 flex items-center gap-2">
+              <i class="fa-regular fa-calendar"></i>
+              <%= fmtDate(post.published_at) %>
+            </span>
+          </div>
+
+          <h1 class="text-3xl font-bold text-slate-900 leading-snug mb-4">
+            <%= post.title %>
+          </h1>
+
+          <% if (post.excerpt) { %>
+            <p class="text-slate-600 leading-relaxed mb-6"><%= post.excerpt %></p>
+          <% } %>
+
+          <!-- 分享區 -->
+          <div class="mb-8 flex flex-wrap items-center gap-3">
+            <span class="text-sm font-medium text-slate-500">分享文章</span>
+
+            <button
+              type="button"
+              class="js-share-native inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm hover:bg-slate-50 transition"
+            >
+              <i class="fa-solid fa-arrow-up-from-bracket"></i>
+              <span>分享</span>
+            </button>
+
+            <a
+              href="#"
+              target="_blank"
+              rel="noopener"
+              class="js-share-line inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm hover:bg-slate-50 transition"
+            >
+              <i class="fa-brands fa-line"></i>
+              <span>LINE</span>
+            </a>
+
+            <a
+              href="#"
+              target="_blank"
+              rel="noopener"
+              class="js-share-facebook inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm hover:bg-slate-50 transition"
+            >
+              <i class="fa-brands fa-facebook-f"></i>
+              <span>Facebook</span>
+            </a>
+
+            <button
+              type="button"
+              class="js-copy-link inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm hover:bg-slate-50 transition"
+            >
+              <i class="fa-solid fa-link"></i>
+              <span>複製連結</span>
+            </button>
+          </div>
+
+          <p id="share-feedback-top" class="mb-6 text-sm text-green-600 hidden">已複製文章連結</p>
+
+          <% if (tags && tags.length) { %>
+            <div class="flex flex-wrap gap-2 mb-8">
+              <% tags.forEach(t => { %>
+                <a href="/news?tag=<%= t.slug %>" class="text-xs px-3 py-1.5 rounded-md bg-slate-50 hover:bg-brand-50 text-slate-600 hover:text-brand-700 transition">
+                  #<%= t.name %>
+                </a>
+              <% }) %>
+            </div>
+          <% } %>
+
+          <!-- blocks -->
+          <div class="prose max-w-none">
+            <% (blocks || []).forEach(b => { %>
+
+              <% if (b.block_type === 'text') { %>
+                <div class="mb-6"><%- (b.data?.html || '') %></div>
+
+              <% } else if (b.block_type === 'image') { %>
+                <figure class="my-8">
+                  <img src="<%= b.data?.src || '' %>" alt="<%= b.data?.alt || '' %>" class="w-full rounded-xl border border-slate-100">
+                  <% if (b.data?.caption) { %>
+                    <figcaption class="mt-2 text-sm text-slate-500"><%= b.data.caption %></figcaption>
+                  <% } %>
+                </figure>
+
+              <% } else if (b.block_type === 'embed') { %>
+
+                <%
+                  const aspect = (b.data?.aspect || '16:9');
+                  const ratioClass =
+                    aspect === '4:3' ? 'pt-[75%]' :
+                    aspect === '1:1' ? 'pt-[100%]' :
+                    'pt-[56.25%]';
+
+                  const embedUrl = normalizeEmbedUrl(b.data?.url || '');
+                %>
+
+                <div class="my-8">
+                  <div class="relative w-full overflow-hidden rounded-xl border border-slate-100 bg-slate-50 <%= ratioClass %>">
+                    <iframe
+                      src="<%= embedUrl %>"
+                      class="absolute inset-0 w-full h-full"
+                      frameborder="0"
+                      loading="lazy"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      referrerpolicy="strict-origin-when-cross-origin"
+                      allowfullscreen
+                    ></iframe>
+                  </div>
+                </div>
+
+              <% } else if (b.block_type === 'video') { %>
+
+                <%
+                  const videoUrl = normalizeEmbedUrl(b.data?.embed_url || '');
+                %>
+
+                <div class="my-8">
+                  <div class="relative w-full overflow-hidden rounded-xl border border-slate-100 bg-slate-50 pt-[56.25%]">
+                    <iframe
+                      src="<%= videoUrl %>"
+                      class="absolute inset-0 w-full h-full"
+                      frameborder="0"
+                      loading="lazy"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      referrerpolicy="strict-origin-when-cross-origin"
+                      allowfullscreen
+                    ></iframe>
+                  </div>
+                </div>
+
+              <% } %>
+
+            <% }) %>
+          </div>
+
+          <div class="mt-10 rounded-2xl border border-slate-200 bg-slate-50 p-6">
+            <h3 class="text-lg font-bold text-slate-800">這篇文章對你有幫助嗎？</h3>
+            <p class="mt-2 text-sm text-slate-600">歡迎分享給需要的親友。</p>
+
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                class="js-share-native inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm hover:bg-slate-50 transition"
+              >
+                <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                <span>分享</span>
+              </button>
+
+              <a
+                href="#"
+                target="_blank"
+                rel="noopener"
+                class="js-share-line inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm hover:bg-slate-50 transition"
+              >
+                <i class="fa-brands fa-line"></i>
+                <span>LINE</span>
+              </a>
+
+              <a
+                href="#"
+                target="_blank"
+                rel="noopener"
+                class="js-share-facebook inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm hover:bg-slate-50 transition"
+              >
+                <i class="fa-brands fa-facebook-f"></i>
+                <span>Facebook</span>
+              </a>
+
+              <button
+                type="button"
+                class="js-copy-link inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm hover:bg-slate-50 transition"
+              >
+                <i class="fa-solid fa-link"></i>
+                <span>複製連結</span>
+              </button>
+            </div>
+
+            <p id="share-feedback-bottom" class="mt-3 text-sm text-green-600 hidden">已複製文章連結</p>
+          </div>
+
+          <div class="mt-10 pt-6 border-t border-slate-100">
+            <a href="/news" class="text-brand-700 hover:underline">
+              ← 回到最新消息
+            </a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Sidebar -->
+    <aside class="lg:col-span-4 space-y-6">
+      <div class="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm">
+        <div class="text-sm font-bold text-slate-700 mb-4">分類</div>
+        <div class="space-y-2">
+          <a href="/news" class="block text-sm px-3 py-2 rounded-lg <%= !category ? 'bg-brand-50 text-brand-700' : 'hover:bg-slate-50 text-slate-600' %>">
+            全部
+          </a>
+
+          <% (categories || []).forEach(c => { %>
+            <a href="/news?category=<%= c.slug %>"
+               class="flex items-center justify-between text-sm px-3 py-2 rounded-lg <%= (category === c.slug) ? 'bg-brand-50 text-brand-700' : 'hover:bg-slate-50 text-slate-600' %>">
+              <span><%= c.name %></span>
+              <span class="text-xs text-slate-400"><%= c.post_count || 0 %></span>
+            </a>
+          <% }) %>
+
+        </div>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<script>
+  (function () {
+    var pageEl = document.getElementById('news-post-page');
+    var shareUrl = window.location.href;
+    var shareTitle = pageEl ? (pageEl.getAttribute('data-share-title') || '') : '';
+    var shareText = pageEl ? (pageEl.getAttribute('data-share-text') || '') : '';
+
+    var lineUrl = 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(shareUrl);
+    var facebookUrl = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl);
+
+    document.querySelectorAll('.js-share-line').forEach(function (el) {
+      el.setAttribute('href', lineUrl);
+    });
+
+    document.querySelectorAll('.js-share-facebook').forEach(function (el) {
+      el.setAttribute('href', facebookUrl);
+    });
+
+    function showFeedback() {
+      var topFeedback = document.getElementById('share-feedback-top');
+      var bottomFeedback = document.getElementById('share-feedback-bottom');
+
+      [topFeedback, bottomFeedback].forEach(function (el) {
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.textContent = '已複製文章連結';
+        setTimeout(function () {
+          el.classList.add('hidden');
+        }, 2000);
+      });
+    }
+
+    document.querySelectorAll('.js-copy-link').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl)
+            .then(function () {
+              showFeedback();
+            })
+            .catch(function () {
+              var textarea = document.createElement('textarea');
+              textarea.value = shareUrl;
+              document.body.appendChild(textarea);
+              textarea.select();
+              document.execCommand('copy');
+              document.body.removeChild(textarea);
+              showFeedback();
+            });
+        } else {
+          var textarea = document.createElement('textarea');
+          textarea.value = shareUrl;
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          showFeedback();
+        }
+      });
+    });
+
+    document.querySelectorAll('.js-share-native').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (navigator.share) {
+          navigator.share({
+            title: shareTitle,
+            text: shareText,
+            url: shareUrl
+          }).catch(function () {});
+        } else {
+          window.open(lineUrl, '_blank', 'noopener');
+        }
+      });
+    });
+  })();
+</script>

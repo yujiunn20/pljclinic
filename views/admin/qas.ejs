@@ -1,0 +1,111 @@
+<h1 class="text-xl font-semibold mb-4">Q&A 管理</h1>
+
+<a href="/admin/qas/new"
+   class="inline-block mb-4 px-4 py-2 bg-primary text-white rounded-lg">
+  ＋ 新增 Q&A
+</a>
+
+<table class="w-full bg-white border rounded-xl overflow-hidden">
+  <thead class="bg-slate-100 text-sm">
+    <tr>
+      <th class="p-3 text-center w-24">排序</th>
+      <th class="p-3 text-left">問題</th>
+      <th class="p-3 text-center w-28">版型</th>
+      <th class="p-3 text-center w-56">操作</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% qas.forEach(q => { %>
+      <tr class="border-t">
+        <td class="p-3 text-center text-slate-600">
+          <%= q.sort_order %>
+        </td>
+
+        <td class="p-3">
+          <div class="font-medium text-slate-900"><%= q.title %></div>
+          <% if (q.category) { %>
+            <div class="text-xs text-slate-500 mt-1">分類：<%= q.category %></div>
+          <% } %>
+        </td>
+
+        <td class="p-3 text-center text-slate-700">
+          <%= q.layout_type %>
+        </td>
+
+        <td class="p-3">
+          <div class="flex items-center justify-end gap-3">
+            <a href="/admin/qas/<%= q.id %>/edit"
+               class="text-primary hover:underline">
+              編輯
+            </a>
+
+            <form method="POST" action="/admin/qas/<%= q.id %>/toggle" class="inline">
+              <button class="text-slate-700 hover:text-slate-900" type="submit">
+                <%= q.is_published ? '隱藏' : '顯示' %>
+              </button>
+            </form>
+
+            <form method="POST" action="/admin/qas/<%= q.id %>/delete"
+                  class="inline"
+                  onsubmit="return confirm('確定刪除這筆 Q&A？');">
+              <button class="text-red-600 hover:text-red-800" type="submit">刪除</button>
+            </form>
+          </div>
+
+          <div class="mt-1 text-right text-xs text-slate-400">
+            狀態：<%= q.is_published ? '顯示中' : '隱藏中' %>
+          </div>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+
+<% if (pagination && pagination.totalPages > 1) {
+  const cur = pagination.page;
+  const total = pagination.totalPages;
+  const start = Math.max(2, cur - 2);
+  const end   = Math.min(total - 1, cur + 2);
+  const link = (p) => `/admin/qas?page=${p}`;
+%>
+
+<nav class="mt-6 flex justify-center items-center gap-2 flex-wrap" aria-label="Pagination">
+  <a href="<%= link(Math.max(1, cur - 1)) %>"
+     class="px-4 py-2 rounded-md border text-sm
+       <%= cur === 1 ? 'text-slate-300 pointer-events-none border-slate-200' : 'bg-white hover:bg-slate-50 border-slate-200' %>">
+    上一頁
+  </a>
+
+  <a href="<%= link(1) %>"
+     class="px-4 py-2 rounded-md border text-sm
+       <%= cur === 1 ? 'bg-primary text-white border-primary' : 'bg-white hover:bg-slate-50 border-slate-200' %>">
+    1
+  </a>
+
+  <% if (start > 2) { %><span class="px-2 text-slate-400">…</span><% } %>
+
+  <% for (let i = start; i <= end; i++) { %>
+    <a href="<%= link(i) %>"
+       class="px-4 py-2 rounded-md border text-sm
+         <%= cur === i ? 'bg-primary text-white border-primary' : 'bg-white hover:bg-slate-50 border-slate-200' %>">
+      <%= i %>
+    </a>
+  <% } %>
+
+  <% if (end < total - 1) { %><span class="px-2 text-slate-400">…</span><% } %>
+
+  <a href="<%= link(total) %>"
+     class="px-4 py-2 rounded-md border text-sm
+       <%= cur === total ? 'bg-primary text-white border-primary' : 'bg-white hover:bg-slate-50 border-slate-200' %>">
+    <%= total %>
+  </a>
+
+  <a href="<%= link(Math.min(total, cur + 1)) %>"
+     class="px-4 py-2 rounded-md border text-sm
+       <%= cur === total ? 'text-slate-300 pointer-events-none border-slate-200' : 'bg-white hover:bg-slate-50 border-slate-200' %>">
+    下一頁
+  </a>
+</nav>
+
+<% } %>

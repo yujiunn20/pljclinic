@@ -1,0 +1,159 @@
+<div class="mb-6">
+  <h1 class="text-xl font-semibold"><%= mode === 'edit' ? '編輯輪播' : '新增輪播' %></h1>
+  <p class="text-slate-500 text-sm mt-1">圖片請自行上傳（不共用衛教/診療既有圖）</p>
+</div>
+
+<% if (saved) { %>
+  <div class="mb-4 rounded-lg bg-emerald-50 text-emerald-800 px-4 py-3 text-sm">已儲存</div>
+<% } %>
+<% if (err) { %>
+  <div class="mb-4 rounded-lg bg-rose-50 text-rose-800 px-4 py-3 text-sm">錯誤：<%= err %></div>
+<% } %>
+
+<form method="POST" action="<%= mode==='edit' ? `/admin/slides/${slide.id}/edit` : '/admin/slides/new' %>" enctype="multipart/form-data"
+      class="bg-white border border-slate-200 rounded-xl p-6 space-y-6">
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div>
+      <label class="block text-sm font-medium mb-2">輪播圖片 <span class="text-rose-600">*</span></label>
+      <% if (mode==='edit' && slide?.image_path) { %>
+        <img src="<%= slide.image_path %>" class="w-full max-w-md h-40 object-contain bg-slate-100 rounded-lg border mb-3" />
+        <p class="text-xs text-slate-500 mb-2">不想換圖可不選檔案</p>
+      <% } %>
+      <input type="file" name="image" accept="image/*" class="block w-full text-sm" <%= mode==='new' ? 'required' : '' %> />
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium mb-2">標題（可空）</label>
+        <input name="title" value="<%= slide?.title || '' %>" class="w-full border rounded-lg px-3 py-2" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-2">副標（可空）</label>
+        <input name="subtitle" value="<%= slide?.subtitle || '' %>" class="w-full border rounded-lg px-3 py-2" />
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="flex-1">
+          <label class="block text-sm font-medium mb-2">排序</label>
+          <input type="number" name="sort_order" value="<%= slide?.sort_order ?? 0 %>" class="w-full border rounded-lg px-3 py-2" />
+        </div>
+        <div class="pt-7">
+          <label class="inline-flex items-center gap-2 text-sm">
+            <input type="checkbox" name="is_active" <%= !slide || Number(slide.is_active)===1 ? 'checked' : '' %> />
+            上架
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div>
+      <label class="block text-sm font-medium mb-2">桌機版圖片顯示方式</label>
+      <select name="desktop_bg_size" class="w-full border rounded-lg px-3 py-2">
+        <option value="cover" <%= (slide?.desktop_bg_size || 'cover') === 'cover' ? 'selected' : '' %>>cover（填滿，可能裁切）</option>
+        <option value="contain" <%= slide?.desktop_bg_size === 'contain' ? 'selected' : '' %>>contain（完整顯示，可能留白）</option>
+        <option value="100% auto" <%= slide?.desktop_bg_size === '100% auto' ? 'selected' : '' %>>100% auto（寬度撐滿）</option>
+        <option value="auto 100%" <%= slide?.desktop_bg_size === 'auto 100%' ? 'selected' : '' %>>auto 100%（高度撐滿）</option>
+        <option value="110% auto" <%= slide?.desktop_bg_size === '110% auto' ? 'selected' : '' %>>110% auto（稍微放大）</option>
+      </select>
+      <p class="text-xs text-slate-500 mt-2">電腦版輪播圖用。cover 容易切圖；contain 會完整顯示。</p>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium mb-2">桌機版圖片對齊位置</label>
+      <select name="desktop_bg_position" class="w-full border rounded-lg px-3 py-2">
+        <option value="center center" <%= (slide?.desktop_bg_position || 'center center') === 'center center' ? 'selected' : '' %>>置中</option>
+        <option value="top center" <%= slide?.desktop_bg_position === 'top center' ? 'selected' : '' %>>上方置中</option>
+        <option value="bottom center" <%= slide?.desktop_bg_position === 'bottom center' ? 'selected' : '' %>>下方置中</option>
+        <option value="left center" <%= slide?.desktop_bg_position === 'left center' ? 'selected' : '' %>>靠左置中</option>
+        <option value="right center" <%= slide?.desktop_bg_position === 'right center' ? 'selected' : '' %>>靠右置中</option>
+        <option value="top left" <%= slide?.desktop_bg_position === 'top left' ? 'selected' : '' %>>左上</option>
+        <option value="top right" <%= slide?.desktop_bg_position === 'top right' ? 'selected' : '' %>>右上</option>
+        <option value="bottom left" <%= slide?.desktop_bg_position === 'bottom left' ? 'selected' : '' %>>左下</option>
+        <option value="bottom right" <%= slide?.desktop_bg_position === 'bottom right' ? 'selected' : '' %>>右下</option>
+      </select>
+      <p class="text-xs text-slate-500 mt-2">當圖片會裁切時，可調整保留重點區域。</p>
+    </div>
+  </div>
+
+  <hr />
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div>
+      <label class="block text-sm font-medium mb-2">點擊連結類型</label>
+      <select id="link_type" name="link_type" class="w-full border rounded-lg px-3 py-2">
+        <option value="none" <%= slide?.link_type==='none' ? 'selected' : '' %>>不連結（純圖片）</option>
+        <option value="internal" <%= slide?.link_type==='internal' ? 'selected' : '' %>>站內路由（自行輸入 /xxx）</option>
+        <option value="service" <%= slide?.link_type==='service' ? 'selected' : '' %>>診療項目</option>
+        <option value="post" <%= slide?.link_type==='post' ? 'selected' : '' %>>衛教專欄文章</option>
+        <option value="external" <%= slide?.link_type==='external' ? 'selected' : '' %>>外部連結（https://）</option>
+      </select>
+
+      <div class="mt-3">
+        <label class="inline-flex items-center gap-2 text-sm">
+          <input type="checkbox" name="open_new_tab" <%= Number(slide?.open_new_tab||0)===1 ? 'checked' : '' %> />
+          新分頁開啟（外部連結建議勾）
+        </label>
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium mb-2">連結目標</label>
+
+      <input id="link_value_internal" name="link_value" class="w-full border rounded-lg px-3 py-2"
+             placeholder="/services 或 /clinic-time ..."
+             value="<%= (slide?.link_type==='internal' ? (slide?.link_value||'') : '') %>" />
+
+      <input id="link_value_external" name="link_value" class="w-full border rounded-lg px-3 py-2"
+             placeholder="https://example.com"
+             value="<%= (slide?.link_type==='external' ? (slide?.link_value||'') : '') %>" />
+
+      <select id="link_value_service" name="link_value" class="w-full border rounded-lg px-3 py-2">
+        <option value="">請選擇診療項目</option>
+        <% (services||[]).forEach(s => { %>
+          <option value="<%= s.id %>" <%= (slide?.link_type==='service' && String(slide?.link_value)===String(s.id)) ? 'selected' : '' %>><%= s.title %></option>
+        <% }) %>
+      </select>
+
+      <select id="link_value_post" name="link_value" class="w-full border rounded-lg px-3 py-2">
+        <option value="">請選擇文章（近 200 篇）</option>
+        <% (posts||[]).forEach(p => { %>
+          <option value="<%= p.id %>" <%= (slide?.link_type==='post' && String(slide?.link_value)===String(p.id)) ? 'selected' : '' %>><%= p.title %></option>
+        <% }) %>
+      </select>
+
+      <p class="text-xs text-slate-500 mt-2">提示：選了「不連結」就不需要設定連結目標</p>
+    </div>
+  </div>
+
+  <div class="flex items-center justify-between pt-2">
+    <a href="/admin/slides" class="text-sm text-slate-600 hover:underline">← 回列表</a>
+    <button class="px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800" type="submit">儲存</button>
+  </div>
+</form>
+
+<script>
+  const typeEl = document.getElementById('link_type');
+  const internalEl = document.getElementById('link_value_internal');
+  const externalEl = document.getElementById('link_value_external');
+  const serviceEl = document.getElementById('link_value_service');
+  const postEl = document.getElementById('link_value_post');
+
+  function sync() {
+    const t = typeEl.value;
+
+    // 先全部 disable + hide
+    const all = [internalEl, externalEl, serviceEl, postEl];
+    all.forEach(el => { el.disabled = true; el.classList.add('hidden'); });
+
+    if (t === 'internal') { internalEl.disabled = false; internalEl.classList.remove('hidden'); }
+    else if (t === 'external') { externalEl.disabled = false; externalEl.classList.remove('hidden'); }
+    else if (t === 'service') { serviceEl.disabled = false; serviceEl.classList.remove('hidden'); }
+    else if (t === 'post') { postEl.disabled = false; postEl.classList.remove('hidden'); }
+    // none：全部都不送出 link_value
+  }
+
+  typeEl.addEventListener('change', sync);
+  sync();
+</script>

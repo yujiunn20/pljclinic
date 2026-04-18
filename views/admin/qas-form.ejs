@@ -1,0 +1,590 @@
+<%
+// mode: 'new' | 'edit'（之後 edit 會用到）
+// qa:  { title, category, layout_type, content, sort_order, is_published }
+const isEdit = mode === 'edit';
+const qa0 = qa || {};
+let content0 = {};
+try { content0 = qa0.content ? JSON.parse(qa0.content) : {}; } catch (e) { content0 = {}; }
+
+const v = (x, fallback='') => (typeof x === 'undefined' || x === null) ? fallback : x;
+%>
+
+<%
+  const saved0 = (typeof saved !== "undefined") && !!saved;
+%>
+
+<div class="flex items-start justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-xl font-semibold"><%= isEdit ? '編輯 Q&A' : '新增 Q&A' %></h1>
+    <p class="text-sm text-slate-500 mt-1">選擇版型後，下面欄位會自動切換；送出時會自動產生 content(JSON)。</p>
+  </div>
+  <a href="/admin/qas" class="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-sm">回列表</a>
+</div>
+
+<a id="top"></a>
+<% if (saved0) { %>
+  <div class="mb-4 p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 flex items-center gap-2">
+    <i class="fas fa-check-circle text-emerald-600"></i>
+    <span class="text-sm font-medium">已儲存</span>
+  </div>
+<% } %>
+
+<form id="qaForm"
+      method="POST"
+      action="<%= isEdit ? ('/admin/qas/' + qa0.id) : '/admin/qas' %>"
+      class="space-y-6">
+
+  <!-- 基本欄位 -->
+  <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-200">
+      <div class="font-medium">基本設定</div>
+    </div>
+
+    <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="md:col-span-2">
+        <label class="block text-sm font-medium mb-1">問題（title）</label>
+        <input name="title" required
+               value="<%= v(qa0.title) %>"
+               placeholder="例：掛號費多少？"
+               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1">分類（category）</label>
+        <input name="category"
+               value="<%= v(qa0.category) %>"
+               placeholder="例：收費標準 / 掛號須知"
+               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1">排序（sort_order）</label>
+        <input name="sort_order" type="number"
+               value="<%= v(qa0.sort_order, 0) %>"
+               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1">版型（layout_type）</label>
+        <select id="layoutType" name="layout_type"
+                class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40">
+          <option value="simple"  <%= v(qa0.layout_type, 'simple')==='simple' ? 'selected' : '' %>>simple（純文字）</option>
+          <option value="list"    <%= v(qa0.layout_type)==='list' ? 'selected' : '' %>>list（段落＋清單）</option>
+          <option value="notice"  <%= v(qa0.layout_type)==='notice' ? 'selected' : '' %>>notice（提醒框）</option>
+          <option value="pricing" <%= v(qa0.layout_type)==='pricing' ? 'selected' : '' %>>pricing（價目表）</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">卡片左側圖示（media）</label>
+        <select id="mediaKey"
+                class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40">
+          <option value="question" <%= v(content0.mediaKey, 'question')==='question' ? 'selected' : '' %>>預設（問號）</option>
+          <option value="calendar" <%= v(content0.mediaKey)==='calendar' ? 'selected' : '' %>>掛號（calendar-check）</option>
+          <option value="idcard" <%= v(content0.mediaKey)==='idcard' ? 'selected' : '' %>>證件（id-card）</option>
+          <option value="tag" <%= v(content0.mediaKey)==='tag' ? 'selected' : '' %>>收費（tag）</option>
+          <option value="coins" <%= v(content0.mediaKey)==='coins' ? 'selected' : '' %>>付款（coins）</option>
+        </select>
+        <div class="text-xs text-slate-500 mt-1">目前先用下拉選固定圖示；之後若要加圖片，也可再擴充。</div>
+      </div>
+
+
+      <div class="flex items-center gap-2">
+        <input id="isPublished" name="is_published" type="checkbox" value="1"
+               <%= v(qa0.is_published, 1) ? 'checked' : '' %> >
+        <label for="isPublished" class="text-sm">顯示（is_published）</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 動態內容區 -->
+  <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-200">
+      <div class="font-medium">內容（依版型）</div>
+      <div class="text-sm text-slate-500 mt-1">這些欄位會被組成 content(JSON) 存進資料庫。</div>
+    </div>
+
+    <div class="p-5 space-y-6">
+
+      <!-- simple -->
+      <div data-section="simple" class="space-y-3">
+        <label class="block text-sm font-medium">回答內容（body_html）</label>
+                <div class="flex flex-wrap gap-2 text-xs mb-2">
+          <button type="button" class="btnInsert" data-target="simpleHtml" data-insert="<i class=&quot;fas fa-info-circle mr-1&quot;></i> ">插入 info icon</button>
+          <button type="button" class="btnInsert" data-target="simpleHtml" data-insert="<i class=&quot;fab fa-line text-2xl text-green-500 mr-1&quot;></i> ">插入 LINE icon</button>
+          <button type="button" class="btnInsert" data-target="simpleHtml" data-insert="<i class=&quot;fas fa-check-circle text-green-500 mr-1&quot;></i> ">插入 勾勾 icon</button>
+          <button type="button" class="btnInsert" data-target="simpleHtml" data-insert="<br>">換行</button>
+          <button type="button" class="btnWrap" data-target="simpleHtml" data-wrap-start="<strong>" data-wrap-end="</strong>">粗體</button>
+          <button type="button" class="btnWrap" data-target="simpleHtml" data-wrap-start="<span class=&quot;text-slate-500 text-sm&quot;>" data-wrap-end="</span>">小字</button>
+          <button type="button" class="btnWrap" data-target="simpleHtml" data-wrap-start="<span class=&quot;font-semibold text-teal-700&quot;>" data-wrap-end="</span>">強調</button>
+          <button type="button" class="btnLink" data-target="simpleHtml">超連結</button>
+        </div>
+<textarea id="simpleHtml" rows="4"
+                  class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  placeholder="可輸入 HTML；例如用 <br> 換行"><%= v(content0.body_html, v(content0.text)) %></textarea>
+      </div>
+
+      <!-- list -->
+      <div data-section="list" class="space-y-4 hidden">
+        <div>
+          <label class="block text-sm font-medium mb-1">前言（intro）</label>
+          <textarea id="listIntroHtml" rows="2"
+                 class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                 placeholder="可輸入 HTML；例：請依據您的看診類別準備："><%= v(content0.intro_html, v(content0.intro)) %></textarea>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between">
+            <label class="block text-sm font-medium">清單（items）</label>
+            <button type="button" id="listAdd"
+                    class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-sm">＋新增一列</button>
+          </div>
+          <div id="listItems" class="mt-3 space-y-2"></div>
+          <div class="text-xs text-slate-500 mt-2">每列包含 icon / label / text。</div>
+        </div>
+      </div>
+
+      <!-- notice -->
+      <div data-section="notice" class="space-y-4 hidden">
+        <div>
+          <label class="block text-sm font-medium mb-1">主要內容（main）</label>
+                  <div class="flex flex-wrap gap-2 text-xs mb-2">
+          <button type="button" class="btnInsert" data-target="noticeMainHtml" data-insert="<i class=&quot;fas fa-info-circle mr-1&quot;></i> ">插入 info icon</button>
+          <button type="button" class="btnInsert" data-target="noticeMainHtml" data-insert="<i class=&quot;fab fa-line text-2xl text-green-500 mr-1&quot;></i> ">插入 LINE icon</button>
+          <button type="button" class="btnInsert" data-target="noticeMainHtml" data-insert="<i class=&quot;fas fa-check-circle text-green-500 mr-1&quot;></i> ">插入 勾勾 icon</button>
+          <button type="button" class="btnInsert" data-target="noticeMainHtml" data-insert="<br>">換行</button>
+          <button type="button" class="btnWrap" data-target="noticeMainHtml" data-wrap-start="<strong>" data-wrap-end="</strong>">粗體</button>
+          <button type="button" class="btnWrap" data-target="noticeMainHtml" data-wrap-start="<span class=&quot;text-slate-500 text-sm&quot;>" data-wrap-end="</span>">小字</button>
+          <button type="button" class="btnWrap" data-target="noticeMainHtml" data-wrap-start="<span class=&quot;font-semibold text-teal-700&quot;>" data-wrap-end="</span>">強調</button>
+          <button type="button" class="btnLink" data-target="noticeMainHtml">超連結</button>
+        </div>
+<textarea id="noticeMainHtml" rows="3"
+                    class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    placeholder="可輸入 HTML；例如用 <br> 換行"><%= v(content0.main_html, v(content0.main)) %></textarea>
+        </div>
+
+        <div class="rounded-xl border border-orange-200 bg-orange-50 p-4 space-y-3">
+          <div class="font-medium text-orange-800">提醒框（notice）</div>
+          <div>
+            <label class="block text-sm font-medium mb-1">標題（notice.title）</label>
+            <input id="noticeTitle"
+                   value="<%= v(content0.notice && content0.notice.title) %>"
+                   class="w-full rounded-xl border border-orange-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-300"
+                   placeholder="例：健保卡遺失或未攜帶">
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between">
+              <label class="block text-sm font-medium">條列（notice.items）</label>
+              <button type="button" id="noticeAdd"
+                      class="px-3 py-1.5 rounded-lg border border-orange-200 bg-white hover:bg-orange-100 text-sm">＋新增一列</button>
+            </div>
+            <div id="noticeItems" class="mt-3 space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      
+      <!-- pricing -->
+      <div data-section="pricing" class="space-y-4 hidden">
+        <div>
+          <label class="block text-sm font-medium mb-1">前言（intro_html，可空）</label>
+          <textarea id="pricingIntroHtml" rows="2"
+                    class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    placeholder="例：本診所收費標準如下："><%= v(content0.intro_html, v(content0.intro)) %></textarea>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <label class="block text-sm font-medium">價目列（rows）</label>
+          <button type="button" id="pricingAdd"
+                  class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-sm">＋新增一列</button>
+        </div>
+        <div id="pricingRows" class="space-y-2"></div>
+        <div class="text-xs text-slate-500">每列包含 name / price / note(可空)。</div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">費用說明（pricing_note_html，可空）</label>
+          <textarea id="pricingNoteHtml" rows="2"
+                    class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    placeholder="例：僅收疫苗費用*"><%= v(content0.pricing_note_html) %></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">備註（footnote_html，可空）</label>
+          <textarea id="pricingFootnoteHtml" rows="2"
+                    class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    placeholder="例：* 備註：若施打疫苗當日同時看健保診，則需收取掛號費。"><%= v(content0.footnote_html, v(content0.footnote)) %></textarea>
+        </div>
+      </div>
+
+        <div id="pricingRows" class="space-y-2"></div>
+        <div class="text-xs text-slate-500">每列包含 name / price / note(可空)。</div>
+      </div>
+
+      
+      <!-- 卡片底部註記（共用） -->
+      <div class="space-y-2">
+        <label class="block text-sm font-medium">卡片底部註記（footer_html，可空）</label>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button type="button" class="btnInsert" data-target="footerHtml" data-insert="<i class=&quot;fas fa-info-circle mr-1&quot;></i> ">插入 info icon</button>
+          <button type="button" class="btnInsert" data-target="footerHtml" data-insert="<i class=&quot;fab fa-line text-2xl text-green-500 mr-1&quot;></i> ">插入 LINE icon</button>
+          <button type="button" class="btnInsert" data-target="footerHtml" data-insert="<i class=&quot;fas fa-check-circle text-green-500 mr-1&quot;></i> ">插入 勾勾 icon</button>
+          <button type="button" class="btnInsert" data-target="footerHtml" data-insert="<br>">換行</button>
+          <button type="button" class="btnWrap" data-target="footerHtml" data-wrap-start="<strong>" data-wrap-end="</strong>">粗體</button>
+          <button type="button" class="btnWrap" data-target="footerHtml" data-wrap-start="<span class=&quot;text-slate-500 text-sm&quot;>" data-wrap-end="</span>">小字</button>
+          <button type="button" class="btnWrap" data-target="footerHtml" data-wrap-start="<span class=&quot;font-bold text-teal-700&quot;>" data-wrap-end="</span>">強調</button>
+          <button type="button" class="btnLink" data-target="footerHtml">超連結</button>
+        </div>
+        <textarea id="footerHtml" rows="3"
+                  class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  placeholder="例：<i class=&quot;fas fa-info-circle mr-1&quot;></i> 提醒您：..."><%= v(content0.footer_html) %></textarea>
+        <div class="text-xs text-slate-500">支援少量 HTML（粗體、換行、icon）；送出時會在後端 sanitize。</div>
+      </div>
+
+<!-- 最終送出的 content(JSON) -->
+      <div class="hidden">
+        <textarea name="content" id="contentJson"></textarea>
+      </div>
+
+      <!-- 可選：除錯用（想看 JSON 可以打開 hidden） -->
+      <details class="text-sm">
+        <summary class="cursor-pointer text-slate-600">查看將送出的 JSON（除錯用）</summary>
+        <pre id="contentPreview" class="mt-2 p-3 bg-slate-50 border rounded-xl overflow-auto text-xs"></pre>
+      </details>
+
+    </div>
+
+  <div class="flex items-center gap-2">
+    <button type="submit" class="px-4 py-2 rounded-xl bg-primary text-white hover:opacity-90">
+      儲存
+    </button>
+    <a href="/admin/qas" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50">
+      取消
+    </a>
+  </div>
+
+</form>
+
+<script>
+  const $ = (sel, root=document) => root.querySelector(sel);
+
+  // 若帶 ?saved=1，確保回到頁面頂端（同時顯示「已儲存」）
+  try {
+    const sp = new URLSearchParams(location.search);
+    if (sp.get("saved") === "1") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      // 避免重整後一直 smooth 跳動：可選擇把參數移除
+      // history.replaceState(null, "", location.pathname + location.hash);
+    }
+  } catch {}
+
+
+  const layoutType = $("#layoutType");
+  const sections = [...document.querySelectorAll("[data-section]")];
+
+  function showSection(type){
+    sections.forEach(s => s.classList.toggle("hidden", s.dataset.section !== type));
+  }
+
+  // ---------- list rows ----------
+  const listItemsEl = $("#listItems");
+  const listAddBtn = $("#listAdd");
+
+  function listRow(label="", text="", icon="check"){
+    const div = document.createElement("div");
+    div.className = "grid grid-cols-1 md:grid-cols-12 gap-2";
+    div.innerHTML = `
+      <select class="md:col-span-2 rounded-xl border border-slate-200 px-3 py-2 bg-white">
+        <option value="check"${icon==="check"?" selected":""}>✔ 勾勾</option>
+        <option value="line"${icon==="line"?" selected":""}>LINE</option>
+        <option value="info"${icon==="info"?" selected":""}>info</option>
+        <option value="none"${icon==="none"?" selected":""}>無</option>
+      </select>
+      <input class="md:col-span-3 rounded-xl border border-slate-200 px-3 py-2" placeholder="label" value="${escapeHtml(label)}">
+      <div class="md:col-span-6">
+        <div class="flex flex-wrap gap-2 text-xs mb-1">
+          <button type="button" class="listItemInsert px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50" data-insert="<i class=&quot;fas fa-check-circle text-green-500&quot;></i>">✔ 勾勾</button>
+          <button type="button" class="listItemInsert px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50" data-insert="<i class=&quot;fab fa-line text-2xl text-green-500&quot;></i>">LINE</button>
+          <button type="button" class="listItemInsert px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50" data-insert="<i class=&quot;fas fa-info-circle text-teal-500&quot;></i>">info</button>
+          <button type="button" class="listItemLink px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50">超連結</button>
+        </div>
+        <textarea class="w-full rounded-xl border border-slate-200 px-3 py-2" placeholder="text (可輸入 HTML)">${escapeHtml(text)}</textarea>
+      </div>
+      <button type="button" class="md:col-span-1 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50">刪</button>
+    `;
+    const ta = div.querySelector("textarea");
+    div.querySelectorAll(".listItemInsert").forEach(btn => {
+      btn.addEventListener("click", () => insertAtCursor(ta, btn.dataset.insert || ""));
+    });
+
+    div.querySelector(".listItemLink")?.addEventListener("click", () => {
+      makeLink(ta);
+      refreshPreview();
+    });
+
+    const del = div.querySelector("button");
+    del.addEventListener("click", () => div.remove());
+    return div;
+  }
+
+  listAddBtn?.addEventListener("click", () => listItemsEl.appendChild(listRow()));
+
+  // ---------- notice items ----------
+  const noticeItemsEl = $("#noticeItems");
+  const noticeAddBtn = $("#noticeAdd");
+
+  function noticeRow(text=""){
+    const div = document.createElement("div");
+    div.className = "grid grid-cols-1 md:grid-cols-12 gap-2";
+    div.innerHTML = `
+      <input class="md:col-span-11 rounded-xl border border-orange-200 px-3 py-2" placeholder="item" value="${escapeHtml(text)}">
+      <button type="button" class="md:col-span-1 px-3 py-2 rounded-xl border border-orange-200 bg-white hover:bg-orange-100">刪</button>
+    `;
+    div.querySelector("button").addEventListener("click", () => div.remove());
+    return div;
+  }
+
+  noticeAddBtn?.addEventListener("click", () => noticeItemsEl.appendChild(noticeRow()));
+
+  // ---------- pricing rows ----------
+  const pricingRowsEl = $("#pricingRows");
+  const pricingAddBtn = $("#pricingAdd");
+
+  function pricingRow(name="", price="", note=""){
+    const div = document.createElement("div");
+    div.className = "grid grid-cols-1 md:grid-cols-12 gap-2";
+    div.innerHTML = `
+      <input class="md:col-span-4 rounded-xl border border-slate-200 px-3 py-2" placeholder="name" value="${escapeHtml(name)}">
+      <input class="md:col-span-3 rounded-xl border border-slate-200 px-3 py-2" placeholder="price" value="${escapeHtml(price)}">
+      <input class="md:col-span-4 rounded-xl border border-slate-200 px-3 py-2" placeholder="note (optional)" value="${escapeHtml(note)}">
+      <button type="button" class="md:col-span-1 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50">刪</button>
+    `;
+    div.querySelector("button").addEventListener("click", () => div.remove());
+    return div;
+  }
+
+  pricingAddBtn?.addEventListener("click", () => pricingRowsEl.appendChild(pricingRow()));
+
+  // ---------- init from server content (edit mode) ----------
+  const initialType = layoutType.value || "simple";
+  showSection(initialType);
+
+  // list init
+  (function initList(){
+    const items = (window.__INIT_LIST_ITEMS__ || null);
+  })();
+
+  // We'll hydrate from embedded JSON below:
+  const init = <%- JSON.stringify(content0 || {}) %>;
+  // common
+  $("#mediaKey").value = (init.mediaKey || $("#mediaKey").value || "question");
+  $("#footerHtml").value = (init.footer_html || "");
+
+
+  // Fill list intro
+  if ($("#listIntroHtml")) $("#listIntroHtml").value = (init.intro_html || init.intro || "");
+
+  // Fill list items
+  if (Array.isArray(init.items)) {
+    init.items.forEach(it => listItemsEl.appendChild(listRow(it.label || "", it.html || it.text || "", it.icon || "check")));
+  } else {
+    // default 2 rows for new
+    if (!<%= isEdit ? 'true' : 'false' %>) {
+      listItemsEl.appendChild(listRow());
+      listItemsEl.appendChild(listRow());
+    }
+  }
+
+  // Fill notice
+  if (init.notice && Array.isArray(init.notice.items)) {
+    init.notice.items.forEach(t => noticeItemsEl.appendChild(noticeRow(t || "")));
+  } else {
+    if (!<%= isEdit ? 'true' : 'false' %>) noticeItemsEl.appendChild(noticeRow());
+  }
+
+  // Fill pricing extra
+  if ($("#pricingIntroHtml")) $("#pricingIntroHtml").value = (init.intro_html || init.intro || "");
+  if ($("#pricingNoteHtml")) $("#pricingNoteHtml").value = (init.pricing_note_html || "");
+  if ($("#pricingFootnoteHtml")) $("#pricingFootnoteHtml").value = (init.footnote_html || init.footnote || "");
+
+  // Fill pricing
+  if (Array.isArray(init.rows)) {
+    init.rows.forEach(r => pricingRowsEl.appendChild(pricingRow(r.name||"", r.price||"", r.note||"")));
+  } else {
+    if (!<%= isEdit ? 'true' : 'false' %>) pricingRowsEl.appendChild(pricingRow());
+  }
+
+  // ---------- build JSON on submit ----------
+  const form = $("#qaForm");
+  const contentJson = $("#contentJson");
+  const preview = $("#contentPreview");
+
+  function buildContent(){
+    const type = layoutType.value;
+    let obj = {};
+
+    if (type === "simple") {
+      obj = { body_html: $("#simpleHtml").value.trim() };
+
+    } else if (type === "list") {
+      const intro_html = $("#listIntroHtml").value.trim();
+      const items = [...listItemsEl.children].map(row => {
+        const iconEl = row.querySelector("select");
+        const labelEl = row.querySelectorAll("input")[0];
+        const textEl = row.querySelector("textarea");
+        return { icon: iconEl?.value || "check", label: labelEl?.value.trim() || "", html: textEl?.value.trim() || "" };
+      }).filter(x => x.label || x.html);
+      obj = { intro_html, items };
+
+    } else if (type === "notice") {
+      const main_html = $("#noticeMainHtml").value.trim();
+      const title = $("#noticeTitle").value.trim();
+      const items = [...noticeItemsEl.children].map(row => row.querySelector("input").value.trim()).filter(Boolean);
+      obj = { main_html, notice: { title, items } };
+
+    } else if (type === "pricing") {
+      const intro_html = $("#pricingIntroHtml").value.trim();
+      const pricing_note_html = $("#pricingNoteHtml").value.trim();
+      const footnote_html = $("#pricingFootnoteHtml").value.trim();
+      const rows = [...pricingRowsEl.children].map(row => {
+        const inputs = row.querySelectorAll("input");
+        return { name: inputs[0].value.trim(), price: inputs[1].value.trim(), note: inputs[2].value.trim() };
+      }).filter(r => r.name || r.price || r.note);
+      obj = { intro_html, rows, pricing_note_html, footnote_html };
+    }
+
+        // common fields
+    obj.mediaKey = $("#mediaKey")?.value || "question";
+    obj.footer_html = $("#footerHtml")?.value || "";
+    return obj;
+  }
+
+  function refreshPreview(){
+    const obj = buildContent();
+    const json = JSON.stringify(obj, null, 2);
+    preview.textContent = json;
+    contentJson.value = json;
+  }
+
+  layoutType.addEventListener("change", () => { showSection(layoutType.value); refreshPreview(); });
+
+  // update preview when typing
+  ["input","change"].forEach(evt => {
+    form.addEventListener(evt, (e) => {
+      if (e.target && (e.target.matches("input") || e.target.matches("textarea") || e.target.matches("select"))) {
+        refreshPreview();
+      }
+    });
+  });
+
+  // first preview
+  refreshPreview();
+
+  form.addEventListener("submit", (e) => {
+    // 最低限度防呆：simple 不能空
+    const type = layoutType.value;
+    const obj = buildContent();
+
+    if (type === "simple" && (!obj.body_html || obj.body_html.length === 0)) {
+      e.preventDefault();
+      alert("simple 版型：回答內容不能為空");
+      return;
+    }
+    // ensure final json
+    contentJson.value = JSON.stringify(obj);
+  });
+
+
+  // ---------- mini rich helpers (wrap selection / insert) ----------
+  function insertAtCursor(el, text){
+    const start = el.selectionStart ?? el.value.length;
+    const end = el.selectionEnd ?? el.value.length;
+    const before = el.value.slice(0, start);
+    const after = el.value.slice(end);
+    el.value = before + text + after;
+    const pos = start + text.length;
+    el.setSelectionRange(pos, pos);
+    el.focus();
+  }
+
+  function wrapSelection(el, startTag, endTag){
+    const start = el.selectionStart ?? 0;
+    const end = el.selectionEnd ?? 0;
+    const selected = el.value.slice(start, end);
+    const wrapped = startTag + (selected || "") + endTag;
+    const before = el.value.slice(0, start);
+    const after = el.value.slice(end);
+    el.value = before + wrapped + after;
+
+    // 把游標放到包起來的內容後面
+    const cursor = start + startTag.length + (selected || "").length + endTag.length;
+    el.setSelectionRange(cursor, cursor);
+    el.focus();
+  }
+
+  function makeLink(el){
+    if (!el) return;
+
+    const url = prompt("請輸入超連結網址（例如 https://example.com）");
+    if (!url) return;
+
+    const openNew = confirm("要在新分頁開啟嗎？（OK=新分頁 / 取消=同分頁）");
+    const attrs = openNew
+      ? ` href="${url}" target="_blank" rel="noopener noreferrer"`
+      : ` href="${url}"`;
+
+    const start = el.selectionStart ?? 0;
+    const end = el.selectionEnd ?? 0;
+
+    if (end > start) {
+      wrapSelection(el, `<a${attrs}>`, `</a>`);
+    } else {
+      insertAtCursor(el, `<a${attrs}>連結文字</a>`);
+    }
+  }
+
+  // 綁定：插入 icon / 換行
+  document.querySelectorAll(".btnInsert").forEach(btn => {
+    btn.className = "btnInsert px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50";
+    btn.addEventListener("click", () => {
+      const targetId = btn.dataset.target;
+      const ins = btn.dataset.insert || "";
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      insertAtCursor(el, ins);
+      refreshPreview();
+    });
+  });
+
+  // 綁定：包字（粗體/小字/強調）
+  document.querySelectorAll(".btnWrap").forEach(btn => {
+    btn.className = "btnWrap px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50";
+    btn.addEventListener("click", () => {
+      const targetId = btn.dataset.target;
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      wrapSelection(el, btn.dataset.wrapStart || "", btn.dataset.wrapEnd || "");
+      refreshPreview();
+    });
+  });
+
+  // 綁定：超連結
+  document.querySelectorAll(".btnLink").forEach(btn => {
+    btn.className = "btnLink px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50";
+    btn.addEventListener("click", () => {
+      const targetId = btn.dataset.target;
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      makeLink(el);
+      refreshPreview();
+    });
+  });
+
+function escapeHtml(s){
+    return String(s ?? "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+</script>

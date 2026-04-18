@@ -1,0 +1,116 @@
+<div class="space-y-6">
+<div class="space-y-4">
+  <!-- Header：標題 + 按鈕（乾淨） -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">診療項目管理</h1>
+      <p class="text-sm text-slate-500 mt-1">管理診療項目、顯示狀態與排序</p>
+    </div>
+
+    <a href="/admin/services/new"
+       class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white hover:bg-primary-dark transition">
+      <i class="fa-solid fa-plus"></i> 新增診療項目
+    </a>
+  </div>
+
+  <!-- 頁面介紹文字卡片：放到下一行（好看、好讀） -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div class="lg:col-span-2 bg-white border rounded-2xl p-5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h2 class="text-base font-semibold">診療項目頁面介紹文字</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            顯示在前台「診療項目」頁面最上方
+          </p>
+        </div>
+      </div>
+
+      <form method="POST" action="/admin/site-settings/services-intro" class="mt-4">
+        <textarea
+          name="value"
+          rows="4"
+          class="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+          placeholder="請輸入診療項目頁的介紹文字"
+        ><%= servicesIntro || '' %></textarea>
+
+        <div class="mt-3 flex items-center justify-between">
+          <div class="text-xs text-slate-400">支援換行</div>
+          <button
+            type="submit"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white hover:bg-primary-dark transition"
+          >
+            儲存頁面介紹文字
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 右側小卡：留白好看（你也可放其他設定/提示） -->
+    <div class="bg-white border rounded-2xl p-5">
+      <h3 class="text-sm font-semibold text-slate-900">小提醒</h3>
+      <ul class="mt-3 space-y-2 text-sm text-slate-600">
+        <li>• 建議 1–2 行為佳</li>
+        <li>• 太長會影響首屏閱讀</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+  <% if (saved) { %>
+    <div class="p-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+      已儲存 ✅
+    </div>
+  <% } %>
+
+  <div class="bg-white border rounded-2xl overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 border-b">
+        <tr>
+          <th class="p-3 text-left">排序</th>
+          <th class="p-3 text-left">標題</th>
+          <th class="p-3 text-left">Slug</th>
+          <th class="p-3 text-center">發佈</th>
+          <th class="p-3 text-center">精選</th>
+          <th class="p-3 text-right">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% (services || []).forEach(s => { %>
+          <tr class="border-b last:border-b-0 hover:bg-slate-50/50">
+            <td class="p-3 text-slate-700"><%= s.sort_order %></td>
+            <td class="p-3">
+              <div class="font-medium text-slate-900"><%= s.title %></div>
+              <% if (s.subtitle) { %>
+                <div class="text-slate-500 text-xs mt-0.5"><%= s.subtitle %></div>
+              <% } %>
+            </td>
+            <td class="p-3 text-slate-700"><%= s.slug %></td>
+            <td class="p-3 text-center">
+              <span class="inline-flex px-2 py-1 rounded-full text-xs border <%= s.is_published ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200' %>">
+                <%= s.is_published ? '已發佈' : '草稿' %>
+              </span>
+            </td>
+            <td class="p-3 text-center">
+              <span class="inline-flex px-2 py-1 rounded-full text-xs border <%= s.is_featured ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-100 text-slate-600 border-slate-200' %>">
+                <%= s.is_featured ? '精選' : '—' %>
+              </span>
+            </td>
+            <td class="p-3 text-right space-x-3">
+              <a href="/admin/services/<%= s.id %>/edit" class="text-primary hover:underline">編輯</a>
+              <a href="/admin/services/<%= s.id %>/items" class="text-slate-700 hover:underline">小方塊</a>
+              <form method="POST" action="/admin/services/<%= s.id %>/delete" class="inline" onsubmit="return confirm('確定要刪除這個診療項目（含內容與圖片）嗎？');">
+                <button type="submit" class="text-rose-600 hover:underline">刪除</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+
+        <% if (!services || services.length === 0) { %>
+          <tr>
+            <td class="p-6 text-center text-slate-500" colspan="6">目前沒有任何診療項目。</td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

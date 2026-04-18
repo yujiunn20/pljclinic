@@ -1,0 +1,286 @@
+<% const data = info || {}; %>
+
+<style>
+/* ===== Quill：防重疊（把高度固定在外層 wrapper）===== */
+
+.quill-wrap{
+  display:block;
+  position:relative;
+  border-radius: 0.75rem;
+  /* ✅ 這行是關鍵：讓外層自己撐開高度，下一塊不會往上鑽 */
+  height: 280px !important;  /* 你想更大就改這裡 */
+}
+
+/* toolbar 讓它乖乖在上面 */
+.quill-wrap .ql-toolbar{
+  position:static !important;
+  display:block !important;
+}
+
+/* ✅ container 高度用「外層高度 - toolbar高度」 */
+.quill-wrap .ql-container{
+  position:static !important;
+  display:block !important;
+
+  height: calc(280px - 42px) !important; /* 42px 是 quill toolbar 常見高度 */
+  overflow: hidden !important;
+}
+
+/* 內容在裡面捲動 */
+.quill-wrap .ql-editor{
+  height: 100% !important;
+  overflow-y: auto !important;
+}
+
+/* 避免 flex 影響 */
+#mission_editor,
+#transport_editor,
+#parking_editor{
+  display:block !important;
+}
+</style>
+
+<div class="flex items-start justify-between gap-4 mb-4">
+  <div>
+    <h1 class="text-xl font-semibold">診所基本資料</h1>
+    <p class="text-sm text-slate-500 mt-1">前台（Header / Footer / 聯絡資訊 / 社群連結）會自動引用這裡的內容。</p>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <a href="/admin" class="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-sm">回後台</a>
+  </div>
+</div>
+
+<% if (saved) { %>
+  <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 px-4 py-3 text-sm">
+    ✅ 已儲存
+  </div>
+<% } %>
+
+<form method="POST" action="/admin/info" enctype="multipart/form-data" class="space-y-6">
+
+  <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-200">
+      <div class="font-medium">基本資訊</div>
+    </div>
+
+    <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">診所名字</label>
+        <input name="name" value="<%= data.name || '' %>" required
+               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1">電話</label>
+        <input name="phone" value="<%= data.phone || '' %>" required
+               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40">
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="block text-sm font-medium mb-1">地址</label>
+        <input name="address" value="<%= data.address || '' %>" required
+               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40">
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="block text-sm font-medium mb-1">Google Map 連結</label>
+        <input name="google_map_url" value="<%= data.google_map_url || '' %>" placeholder="例如：https://maps.app.goo.gl/..."
+               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40">
+        <div class="text-xs text-slate-500 mt-1">建議放「分享連結」網址（不是整段 iframe code）。</div>
+      </div>
+
+      
+      <div class="md:col-span-2">
+        <label class="block text-sm font-medium mb-1">診所宗旨（可編輯字形）</label>
+        <input type="hidden" name="mission_html" id="mission_html">
+        <div id="mission_editor" class="quill-wrap bg-white rounded-xl border border-slate-200"></div>
+        <div id="mission_editor_initial" class="hidden"><%- data.mission_html || '' %></div>
+        <div class="text-xs text-slate-500 mt-1">支援粗體/斜體/底線/標題/列表/連結。</div>
+      </div>
+
+<div class="md:col-span-2">
+  <label class="block text-sm font-medium mb-1">
+    線上預約與諮詢頁介紹文字（可編輯字形）
+  </label>
+
+  <input type="hidden" name="consult_intro_html" id="consult_intro_html">
+
+  <div id="consult_editor"
+       class="quill-wrap bg-white rounded-xl border border-slate-200"></div>
+
+  <div id="consult_editor_initial" class="hidden">
+    <%- data.consult_intro_html || '' %>
+  </div>
+
+  <div class="text-xs text-slate-500 mt-1">
+    這段文字會顯示在前台「線上預約與諮詢」頁面，可調整字形、換行、列表。
+  </div>
+</div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1">LINE ID</label>
+        <input name="line_id" value="<%= data.line_id || '' %>" placeholder="例如：@pljclinic"
+               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40">
+        <div class="text-xs text-slate-500 mt-1">如果你只想放 lin.ee 連結，下面「LINE URL」填那個即可；想同時顯示 ID 就填這欄。</div>
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="block text-sm font-medium mb-1">交通建議（可編輯字形）</label>
+        <input type="hidden" name="transport_html" id="transport_html">
+        <div id="transport_editor" class="quill-wrap bg-white rounded-xl border border-slate-200"></div>
+        <div id="transport_editor_initial" class="hidden"><%- data.transport_html || '' %></div>
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="block text-sm font-medium mb-1">停車資訊（可編輯字形）</label>
+        <input type="hidden" name="parking_html" id="parking_html">
+        <div id="parking_editor" class="quill-wrap bg-white rounded-xl border border-slate-200"></div>
+        <div id="parking_editor_initial" class="hidden"><%- data.parking_html || '' %></div>
+      </div>
+<div class="md:col-span-2">
+        <label class="block text-sm font-medium mb-1">營業時間（可換行）</label>
+        <textarea
+          name="business_hours"
+          rows="2"
+          placeholder="例：週一至週六 09:00-21:00&#10;週日休診"
+          class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40"
+        ><%= data.business_hours || '' %></textarea>
+        <div class="text-xs text-slate-500 mt-1">
+          前台 Footer 會直接顯示此內容，支援換行。
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-200">
+      <div class="font-medium">社群連結（前台 icon 會依是否有值自動顯示）</div>
+    </div>
+
+    <div class="p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">Facebook URL</label>
+        <input name="facebook_url" value="<%= data.facebook_url || '' %>" placeholder="https://www.facebook.com/..."
+               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1">Instagram URL</label>
+        <input name="instagram_url" value="<%= data.instagram_url || '' %>" placeholder="https://www.instagram.com/..."
+               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1">LINE URL</label>
+        <input name="line_url" value="<%= data.line_url || '' %>" placeholder="https://lin.ee/..."
+               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40">
+        <div class="text-xs text-slate-500 mt-1">建議放 lin.ee 的官方連結。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-200">
+      <div class="font-medium">圖片</div>
+      <div class="text-sm text-slate-500 mt-1">上傳後會覆蓋固定路徑：logo → <code>/images/logo.jpg</code>、LINE QR → <code>/images/line-qr.jpg</code></div>
+    </div>
+
+    <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="space-y-2">
+        <div class="text-sm font-medium">Logo</div>
+        <input type="file" name="logo" accept="image/*"
+               class="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-slate-700 hover:file:bg-slate-200">
+        <div class="text-xs text-slate-500">目前：<%= data.logo_path || '(未設定)' %></div>
+        <% if (data.logo_path) { %>
+          <img src="<%= data.logo_path %>?v=<%= Date.now() %>" alt="logo" class="h-16 rounded-xl border border-slate-200 bg-white object-contain p-2">
+        <% } %>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-sm font-medium">LINE QR Code</div>
+        <input type="file" name="qrcode" accept="image/*"
+               class="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-slate-700 hover:file:bg-slate-200">
+        <div class="text-xs text-slate-500">目前：<%= data.qrcode_path || '(未設定)' %></div>
+        <% if (data.qrcode_path) { %>
+          <img src="<%= data.qrcode_path %>?v=<%= Date.now() %>" alt="line qr" class="h-28 rounded-xl border border-slate-200 bg-white object-contain p-2">
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <button type="submit" class="px-4 py-2 rounded-xl bg-primary text-white hover:opacity-90">儲存</button>
+    <a href="/" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50">回前台</a>
+  </div>
+
+</form>
+
+
+<!-- Quill (Rich Text Editor) -->
+<link href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
+
+<script>
+  // Quill toolbar (basic but useful)
+  const toolbarOptions = [
+    [{ header: [1, 2, 3, false] }],
+    ['bold', 'italic', 'underline', 'strike'],
+    [{ list: 'ordered' }, { list: 'bullet' }],
+    ['link'],
+    ['clean']
+  ];
+
+  const missionQuill = new Quill('#mission_editor', {
+    theme: 'snow',
+    modules: { toolbar: toolbarOptions }
+  });
+
+  const transportQuill = new Quill('#transport_editor', {
+    theme: 'snow',
+    modules: { toolbar: toolbarOptions }
+  });
+
+  const parkingQuill = new Quill('#parking_editor', {
+    theme: 'snow',
+    modules: { toolbar: toolbarOptions }
+  });
+
+  const consultQuill = new Quill('#consult_editor', {
+  theme: 'snow',
+  modules: { toolbar: toolbarOptions }
+});
+
+  // Set initial HTML (kept outside editor to avoid DOM leftovers that can break layout)
+  const missionInitial = (document.getElementById('mission_editor_initial')?.innerHTML || '').trim();
+  const transportInitial = (document.getElementById('transport_editor_initial')?.innerHTML || '').trim();
+  const parkingInitial = (document.getElementById('parking_editor_initial')?.innerHTML || '').trim();
+  const consultInitial = (document.getElementById('consult_editor_initial')?.innerHTML || '').trim();
+
+
+  if (missionInitial) missionQuill.clipboard.dangerouslyPasteHTML(missionInitial);
+  if (transportInitial) transportQuill.clipboard.dangerouslyPasteHTML(transportInitial);
+  if (parkingInitial) parkingQuill.clipboard.dangerouslyPasteHTML(parkingInitial);
+  if (consultInitial) consultQuill.clipboard.dangerouslyPasteHTML(consultInitial);
+
+
+  // On submit: write editor HTML into hidden inputs
+  const form = document.querySelector('form[action="/admin/info"]');
+  form.addEventListener('submit', () => {
+    document.getElementById('mission_html').value = missionQuill.root.innerHTML;
+    document.getElementById('transport_html').value = transportQuill.root.innerHTML;
+    document.getElementById('parking_html').value = parkingQuill.root.innerHTML;
+    document.getElementById('consult_intro_html').value = consultQuill.root.innerHTML;
+  });
+  // 🔧 修正 Quill 初始化造成的自動捲動
+  window.addEventListener('load', () => {
+    // 取消任何 editor 的 focus
+    if (document.activeElement) {
+      document.activeElement.blur();
+    }
+
+    // 強制回到頁面最上面
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  });
+</script>

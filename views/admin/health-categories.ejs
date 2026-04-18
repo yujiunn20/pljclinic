@@ -1,0 +1,326 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-semibold">衛教分類管理</h1>
+    <a href="/admin/health-info"
+       class="text-sm text-primary hover:underline">
+      ← 回到衛教文章管理
+    </a>
+  </div>
+
+  <% if (typeof saved !== 'undefined' && saved) { %>
+    <div class="rounded bg-green-50 text-green-700 px-4 py-2">
+      ✔ 已儲存
+    </div>
+  <% } %>
+
+  <% 
+    const COLORS = [
+      { cls: "bg-teal-600",   hex: "#0f766e" },
+      { cls: "bg-indigo-600", hex: "#4f46e5" },
+      { cls: "bg-emerald-600",hex: "#059669" },
+      { cls: "bg-rose-600",   hex: "#e11d48" },
+      { cls: "bg-amber-500",  hex: "#f59e0b" },
+      { cls: "bg-sky-600",    hex: "#0284c7" },
+      { cls: "bg-violet-600", hex: "#7c3aed" },
+      { cls: "bg-slate-600",  hex: "#475569" },
+    ];
+  %>
+
+  <!-- 新增分類 -->
+  <form method="POST"
+        action="/admin/health-categories"
+        class="bg-white rounded shadow p-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+
+    <div class="md:col-span-4">
+      <label class="block font-medium mb-1">分類名稱</label>
+      <input name="name" required
+             class="w-full border rounded px-3 py-2">
+    </div>
+
+    <div class="md:col-span-2">
+      <label class="block font-medium mb-1">排序</label>
+      <input type="number" name="sort_order" value="0"
+             class="w-full border rounded px-3 py-2">
+    </div>
+
+    <!-- 顏色選擇（單一格子 + 色票） -->
+    <div class="md:col-span-4 relative color-picker">
+      <label class="block font-medium mb-1">分類顏色</label>
+
+      <input type="hidden" name="color" value="bg-teal-600">
+
+      <button type="button" class="picker-toggle w-full border rounded px-3 py-2 bg-white flex items-center justify-between">
+        <span class="flex items-center gap-2">
+          <span class="color-swatch w-5 h-5 rounded border"></span>
+          <span class="text-sm">選擇顏色</span>
+        </span>
+        <span class="text-slate-400">▾</span>
+      </button>
+
+      <div class="picker-panel absolute left-0 mt-2 bg-white border rounded shadow p-2 grid grid-cols-4 gap-2 hidden z-50" data-portal="1">
+        <% COLORS.forEach(c => { %>
+        <div class="color-dot"
+             data-color="<%= c.cls %>"
+             data-hex="<%= c.hex %>"></div>
+        <% }) %>
+      </div>
+    </div>
+
+    <div class="md:col-span-2 flex items-center gap-3">
+      <label class="inline-flex items-center gap-2">
+        <input type="checkbox" name="is_active" value="1" checked>
+        啟用
+      </label>
+      <button class="px-4 py-2 bg-primary text-white rounded">
+        新增
+      </button>
+    </div>
+  </form>
+
+  <!-- 分類列表 -->
+  <div class="bg-white rounded shadow overflow-x-auto overflow-y-visible">
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-100">
+        <tr>
+          <th class="p-3 text-left">名稱</th>
+          <th class="p-3 text-center">排序</th>
+          <th class="p-3 text-center">顏色</th>
+          <th class="p-3 text-center">狀態</th>
+          <th class="p-3 text-center">操作</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <% (categories || []).forEach(c => { 
+            const formId = `cat-form-${c.id}`;
+        %>
+
+          <form id="<%= formId %>"
+                method="POST"
+                action="/admin/health-categories/<%= c.id %>"></form>
+
+          <tr class="border-t">
+            <td class="p-3">
+              <input form="<%= formId %>"
+                     name="name"
+                     value="<%= c.name %>"
+                     class="w-full border rounded px-2 py-1">
+            </td>
+
+            <td class="p-3 text-center">
+              <input form="<%= formId %>"
+                     type="number"
+                     name="sort_order"
+                     value="<%= c.sort_order %>"
+                     class="w-20 border rounded px-2 py-1 text-center">
+            </td>
+
+            <td class="p-3 text-center">
+              <div class="relative color-picker inline-block">
+                <input form="<%= formId %>"
+                       type="hidden"
+                       name="color"
+                       value="<%= c.color || 'bg-slate-600' %>">
+
+                <button type="button" class="picker-toggle border rounded px-2 py-1 flex items-center gap-2">
+                  <span class="color-swatch w-4 h-4 rounded border"></span>
+                  <span class="text-xs">選色</span>
+                </button>
+
+                <div class="picker-panel absolute left-0 mt-2 bg-white border rounded shadow p-2 grid grid-cols-4 gap-2 hidden z-50" data-portal="1">
+                  <% COLORS.forEach(col => { %>
+                  <div class="color-dot"
+                       data-color="<%= col.cls %>"
+                       data-hex="<%= col.hex %>"></div>
+                  <% }) %>
+                </div>
+              </div>
+            </td>
+
+            <td class="p-3 text-center">
+              <label class="inline-flex items-center gap-2">
+                <input form="<%= formId %>"
+                       type="checkbox"
+                       name="is_active"
+                       value="1"
+                       <%= c.is_active ? 'checked' : '' %>>
+                <span><%= c.is_active ? '啟用' : '停用' %></span>
+              </label>
+            </td>
+
+            <td class="p-3 text-center space-x-3">
+              <button form="<%= formId %>"
+                      class="text-primary hover:underline"
+                      type="submit">
+                儲存
+              </button>
+
+              <form method="POST"
+                    action="/admin/health-categories/<%= c.id %>/delete"
+                    class="inline">
+                <button class="text-red-600 hover:underline"
+                        type="submit"
+                        onclick="return confirm('確定要刪除分類「<%= c.name %>」？');">
+                  刪除
+                </button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  .picker-panel.hidden { display: none; } /* ✅ 只影響色票面板 */
+
+  .color-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid rgba(0,0,0,.1);
+  }
+  .color-dot:hover {
+    outline: 2px solid rgba(71,85,105,.5);
+    outline-offset: 2px;
+  }
+  /* portal 面板會被移到 body，固定定位 */
+  .picker-portal {
+    position: fixed;
+    z-index: 9999;
+  }
+</style>
+
+<script>
+  const COLOR_HEX = {
+    "bg-teal-600":"#0f766e",
+    "bg-indigo-600":"#4f46e5",
+    "bg-emerald-600":"#059669",
+    "bg-rose-600":"#e11d48",
+    "bg-amber-500":"#f59e0b",
+    "bg-sky-600":"#0284c7",
+    "bg-violet-600":"#7c3aed",
+    "bg-slate-600":"#475569",
+  };
+
+  function updateSwatch(picker, cls) {
+    const swatch = picker.querySelector(".color-swatch");
+    if (swatch) swatch.style.backgroundColor = COLOR_HEX[cls] || "#475569";
+  }
+
+  function closeAllPanels() {
+    document.querySelectorAll(".picker-panel").forEach(p => p.classList.add("hidden"));
+  }
+
+  function ensurePortal(panel, picker) {
+    if (!panel.dataset.portal) return panel;
+
+    if (!panel.dataset.portalAttached) {
+      panel.dataset.portalAttached = "1";
+      panel.classList.add("picker-portal");
+      document.body.appendChild(panel);
+    }
+    // 每次都更新目前屬於哪個 picker（避免點到別人的）
+    panel.__picker = picker;
+    return panel;
+  }
+
+  function positionPanel(panel, toggleBtn) {
+    const r = toggleBtn.getBoundingClientRect();
+    const gap = 8;
+
+    // 先顯示才能量尺寸
+    panel.classList.remove("hidden");
+
+    const panelW = panel.offsetWidth || 180;
+    const panelH = panel.offsetHeight || 140;
+
+    let left = r.left;
+    let top = r.bottom + gap;
+
+    const maxLeft = window.innerWidth - panelW - 8;
+    if (left > maxLeft) left = Math.max(8, maxLeft);
+
+    if (top + panelH > window.innerHeight - 8) {
+      top = r.top - gap - panelH;
+    }
+
+    panel.style.left = `${left}px`;
+    panel.style.top = `${top}px`;
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".color-dot").forEach(dot => {
+      const hex = dot.dataset.hex;
+      if (hex) dot.style.backgroundColor = hex;
+    });
+  
+    document.querySelectorAll(".color-picker").forEach(picker => {
+      // ✅ 把 panel 記住（之後搬到 body 也不怕找不到）
+      picker.__panel = picker.querySelector(".picker-panel");
+    
+      const input = picker.querySelector('input[name="color"]');
+      if (input) updateSwatch(picker, input.value);
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    const toggle = e.target.closest(".picker-toggle");
+    const dot = e.target.closest(".color-dot");
+
+    // 點色塊：套色（用 panel.__picker 找回對應的 picker）
+    if (dot) {
+      const panel = dot.closest(".picker-panel");
+      const picker = panel.__picker || dot.closest(".color-picker");
+      if (!picker) return;
+
+      const input = picker.querySelector('input[name="color"]');
+      if (input) {
+        input.value = dot.dataset.color;
+        updateSwatch(picker, input.value);
+      }
+      panel.classList.add("hidden");
+      return;
+    }
+
+    // 點開關：開自己的 panel
+    if (toggle) {
+      const picker = toggle.closest(".color-picker");
+      const panel = picker.__panel; // ✅ 永遠拿得到
+    
+      if (!panel) return; // 保險
+    
+      const isOpen = !panel.classList.contains("hidden");
+      closeAllPanels();
+      if (isOpen) return;
+    
+      const portalPanel = ensurePortal(panel, picker);
+      positionPanel(portalPanel, toggle);
+      return;
+    }
+
+    // 點其它地方：全部關閉
+    closeAllPanels();
+  });
+
+  // 捲動/縮放時重新定位打開的 panel（只有 portal 的會有 left/top）
+  window.addEventListener("scroll", () => {
+    document.querySelectorAll(".picker-panel.picker-portal:not(.hidden)").forEach(panel => {
+      const picker = panel.__picker;
+      if (!picker) return;
+      const toggle = picker.querySelector(".picker-toggle");
+      if (toggle) positionPanel(panel, toggle);
+    });
+  }, true);
+
+  window.addEventListener("resize", () => {
+    document.querySelectorAll(".picker-panel.picker-portal:not(.hidden)").forEach(panel => {
+      const picker = panel.__picker;
+      if (!picker) return;
+      const toggle = picker.querySelector(".picker-toggle");
+      if (toggle) positionPanel(panel, toggle);
+    });
+  });
+</script>

@@ -1,0 +1,113 @@
+<div class="space-y-6">
+
+  <div class="bg-white border border-slate-200 rounded-2xl p-4">
+    <div class="font-semibold mb-3">新增選項</div>
+
+    <form method="POST" action="/admin/clinic-time/items" class="grid md:grid-cols-5 gap-3 items-end">
+      <div class="md:col-span-2">
+        <label class="block text-sm text-slate-600 mb-1">名稱</label>
+        <input name="name" class="w-full border rounded-lg px-3 py-2" placeholder="吳院長 / 全自費診療 / 休診" required />
+      </div>
+
+      <div>
+        <label class="block text-sm text-slate-600 mb-1">類型</label>
+        <select name="kind" class="w-full border rounded-lg px-3 py-2">
+          <option value="doctor">doctor</option>
+          <option value="service" selected>service</option>
+          <option value="status">status</option>
+          <option value="other">other</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm text-slate-600 mb-1">樣式</label>
+        <select name="style" class="w-full border rounded-lg px-3 py-2">
+          <option value="normal" selected>normal</option>
+          <option value="special">special</option>
+          <option value="off">off</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm text-slate-600 mb-1">排序</label>
+        <input name="sort_order" type="number" class="w-full border rounded-lg px-3 py-2" value="0" />
+      </div>
+
+      <div class="md:col-span-5">
+        <label class="block text-sm text-slate-600 mb-1">預設附註（可空）</label>
+        <input name="note" class="w-full border rounded-lg px-3 py-2" placeholder="預約制 / 限掛 / ..." />
+      </div>
+
+      <div class="md:col-span-5 flex justify-end">
+        <button class="px-5 py-2 rounded-lg bg-primary text-white font-medium">新增</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-2xl p-4 overflow-x-auto">
+    <div class="font-semibold mb-3">現有選項</div>
+
+    <table class="min-w-[980px] w-full border border-slate-200 rounded-xl overflow-hidden">
+      <thead class="bg-slate-50">
+        <tr>
+          <th class="border p-2 text-left w-16">ID</th>
+          <th class="border p-2 text-left w-56">名稱</th>
+          <th class="border p-2 text-left">附註</th>
+          <th class="border p-2 text-center w-32">kind</th>
+          <th class="border p-2 text-center w-32">style</th>
+          <th class="border p-2 text-center w-24">排序</th>
+          <th class="border p-2 text-center w-24">啟用</th>
+          <th class="border p-2 text-center w-24">儲存</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <% items.forEach(it => { %>
+          <tr class="<%= it.is_active ? '' : 'opacity-50' %>">
+            <form method="POST" action="/admin/clinic-time/items/<%= it.id %>/update">
+              <td class="border p-2"><%= it.id %></td>
+
+              <td class="border p-2">
+                <input name="name" class="w-full border rounded-lg px-2 py-2" value="<%= it.name %>" />
+              </td>
+
+              <td class="border p-2">
+                <input name="note" class="w-full border rounded-lg px-2 py-2" value="<%= it.note || '' %>" />
+              </td>
+
+              <td class="border p-2 text-center">
+                <select name="kind" class="border rounded-lg px-2 py-2">
+                  <option value="doctor" <%= it.kind==='doctor'?'selected':'' %>>doctor</option>
+                  <option value="service" <%= it.kind==='service'?'selected':'' %>>service</option>
+                  <option value="status" <%= it.kind==='status'?'selected':'' %>>status</option>
+                  <option value="other" <%= it.kind==='other'?'selected':'' %>>other</option>
+                </select>
+              </td>
+
+              <td class="border p-2 text-center">
+                <select name="style" class="border rounded-lg px-2 py-2">
+                  <option value="normal" <%= it.style==='normal'?'selected':'' %>>normal</option>
+                  <option value="special" <%= it.style==='special'?'selected':'' %>>special</option>
+                  <option value="off" <%= it.style==='off'?'selected':'' %>>off</option>
+                </select>
+              </td>
+
+              <td class="border p-2 text-center">
+                <input name="sort_order" type="number" class="w-20 border rounded-lg px-2 py-2 text-center" value="<%= it.sort_order %>" />
+              </td>
+
+              <td class="border p-2 text-center">
+                <input type="checkbox" name="is_active" value="1" <%= it.is_active ? 'checked' : '' %> />
+              </td>
+
+              <td class="border p-2 text-center">
+                <button class="px-3 py-2 rounded-lg bg-slate-900 text-white">存</button>
+              </td>
+            </form>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+</div>

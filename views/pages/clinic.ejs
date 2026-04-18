@@ -1,0 +1,317 @@
+<main class="bg-white">
+  <style>
+    .section-title{
+      position: relative;
+      padding-bottom: .5rem;
+      margin-bottom: 2rem;
+      display: inline-block;
+    }
+    .section-title::after{
+      content:'';
+      position:absolute;
+      bottom:0;
+      left:50%;
+      transform:translateX(-50%);
+      width:50px;
+      height:4px;
+      background:#72bdb2;
+      border-radius:2px;
+    }
+  </style>
+
+  <% const S = settings || {}; %>
+  <% const B = blocks || []; %>
+  <% const C = coreItems || []; %>
+  <% const I = info || {}; %>
+
+  <% 
+    const ratioClass = (r) => {
+      if (r === "1:1") return "aspect-square";
+      if (r === "16:9") return "aspect-video";
+      return "aspect-[4/3]";
+    };
+
+    const frameClass = (s) => {
+      if (s === "none") return "";
+      if (s === "rounded_border") return "rounded-2xl border-4 border-white";
+      if (s === "shadow") return "rounded-2xl shadow-xl";
+      if (s === "circle") return "rounded-full";
+      if (s === "pill_shadow") return "rounded-[999px] bg-white shadow-2xl p-8 md:p-10";
+      return "rounded-2xl"; // rounded
+    };
+
+    const captionPosClass = (pos) => {
+      if (pos === "bottom-left") return "bottom-4 left-4";
+      if (pos === "top-right") return "top-4 right-4";
+      if (pos === "top-left") return "top-4 left-4";
+      return "bottom-4 right-4"; // bottom-right default
+    };
+  %>
+
+  <!-- 1) Hero（來自 clinic_page_settings） -->
+  <%
+    const heroH = S.hero_height || "medium";
+    const heroHeightClass =
+      heroH === "small"  ? "h-[40vh] md:h-[40vh]" :
+      heroH === "large"  ? "h-[80vh] md:h-[80vh]" :
+                           "h-[60vh] md:h-[60vh]"; // medium default
+  %>
+
+  <section class="relative w-full <%= heroHeightClass %> flex items-center justify-center overflow-hidden">
+    <div class="absolute inset-0 bg-black/40 z-10"></div>
+
+    <img
+      src="<%= S.hero_image_path || '...' %>"
+      alt="<%= S.hero_image_alt || 'About Hero' %>"
+      class="
+        absolute inset-0 w-full h-full
+        object-contain md:object-cover
+        object-right
+      "
+    />
+
+    <div class="relative z-20 text-center text-white space-y-4 px-6">
+      <h1 class="text-4xl md:text-6xl font-serif tracking-widest">
+        <%= S.hero_title || "關於我們" %>
+      </h1>
+      <div class="w-12 h-1 bg-white mx-auto"></div>
+      <p class="text-lg md:text-xl opacity-90">
+        <%= S.hero_subtitle || "About Peilija Clinic" %>
+      </p>
+    </div>
+  </section>
+
+  <!-- 2) Blocks（來自 clinic_blocks / clinic_core_value_items） -->
+  <% let sectionIndex = 0; %>
+  <% B.forEach((block) => { %>
+    <% if (block.type === "content") { %>
+      <% const bg = (sectionIndex % 2 === 0) ? "bg-white" : "bg-[#f7f9fc]"; %>
+      <% sectionIndex++; %>
+
+      <section class="py-20 px-6 <%= bg %>">
+        <div class="container mx-auto max-w-5xl">
+          <div class="flex flex-col <%= (block.image_position === 'right') ? 'md:flex-row-reverse' : 'md:flex-row' %> items-center gap-12">
+
+            <!-- Image -->
+            <% if (block.image_path) { %>
+              <div class="w-full md:w-1/3 text-center <%= (block.image_position === 'right') ? 'md:text-left' : 'md:text-right' %>">
+                <div class="relative inline-block w-full max-w-[320px]">
+                  <% if (block.image_frame_style === "pill_shadow") { %>
+                    <div class="<%= frameClass(block.image_frame_style) %>">
+                      <div class="<%= ratioClass(block.image_ratio) %> overflow-hidden rounded-2xl">
+                        <img
+                          src="<%= block.image_path %>"
+                          alt="<%= block.image_alt || '' %>"
+                          class="w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
+                  <% } else { %>
+                    <div class="<%= ratioClass(block.image_ratio) %> overflow-hidden <%= frameClass(block.image_frame_style) %>">
+                      <img
+                        src="<%= block.image_path %>"
+                        alt="<%= block.image_alt || '' %>"
+                        class="w-full h-full object-cover"
+                      />
+                    </div>
+                  <% } %>
+                  
+                  <% if (block.caption_position !== 'below' && (block.caption_title || block.caption_subtitle)) { %>
+                    <div class="absolute <%= captionPosClass(block.caption_position) %> bg-white/95 px-4 py-2 rounded-lg shadow-md border-l-4"
+                         style="border-color:#72bdb2;">
+                      <% if (block.caption_title) { %>
+                        <p class="font-bold text-gray-800"><%= block.caption_title %></p>
+                      <% } %>
+                      <% if (block.caption_subtitle) { %>
+                        <p class="text-xs text-gray-500"><%= block.caption_subtitle %></p>
+                      <% } %>
+                    </div>
+                  <% } %>
+                </div>
+
+                <% if (block.caption_position === 'below' && (block.caption_title || block.caption_subtitle)) { %>
+                  <div class="mt-4 inline-block bg-white px-4 py-2 rounded-lg shadow-sm border-l-4"
+                       style="border-color:#72bdb2;">
+                    <% if (block.caption_title) { %>
+                      <p class="font-bold text-gray-800"><%= block.caption_title %></p>
+                    <% } %>
+                    <% if (block.caption_subtitle) { %>
+                      <p class="text-xs text-gray-500"><%= block.caption_subtitle %></p>
+                    <% } %>
+                  </div>
+                <% } %>
+              </div>
+            <% } %>
+
+            <!-- Content -->
+            <div class="w-full <%= block.image_path ? 'md:w-2/3' : 'md:w-full' %>">
+              <% if (block.block_title) { %>
+                <h2 class="text-2xl md:text-3xl font-serif mb-4 text-gray-800"><%= block.block_title %></h2>
+              <% } %>
+              <% if (block.block_subtitle) { %>
+                <p class="text-gray-500 mb-6"><%= block.block_subtitle %></p>
+              <% } %>
+
+              <div class="prose prose-gray max-w-none">
+                <%- block.content_html || "" %>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    <% } else if (block.type === "core_values") { %>
+
+      <section class="py-24 px-6 bg-white" id="core-values">
+        <div class="container mx-auto max-w-6xl text-center">
+        
+          <!-- 標題 -->
+          <% if (block.block_subtitle) { %>
+            <div class="text-xs md:text-sm tracking-[0.45em] text-[#72bdb2] font-medium mb-4">
+              <%= block.block_subtitle %>
+            </div>
+          <% } %>
+          
+          <h3 class="text-3xl md:text-4xl font-serif text-gray-900 mb-14">
+            <%= block.block_title || "核心價值，藏在名字裡" %>
+          </h3>
+        
+          <!-- 三欄 -->
+          <div class="grid grid-cols-1 md:grid-cols-3 md:divide-x md:divide-gray-200 text-left">
+            <% (C || []).forEach((it) => { %>
+              <div class="px-6 md:px-10 py-6">
+              
+                <!-- 圓圈大字 -->
+                <div class="w-24 h-24 rounded-full border-[3px] border-[#72bdb2] flex items-center justify-center mx-auto">
+                  <span class="text-4xl font-serif font-semibold tracking-wide text-[#72bdb2]">
+                    <%= it.badge_text || "" %>
+                  </span>
+                </div>
+              
+                <!-- 標題（含【培】） -->
+                <h4 class="text-lg font-bold text-gray-900 mt-6 text-center">
+                  【<%= it.badge_text || "" %>】<%= it.title || "" %>
+                </h4>
+              
+                <!-- 小底線 -->
+                <div class="w-8 h-[3px] bg-[#72bdb2] mx-auto mt-3"></div>
+              
+                <!-- 內文 -->
+                <p class="text-gray-600 leading-relaxed mt-6 whitespace-pre-line text-center max-w-[320px] mx-auto">
+                  <%= it.body || "" %>
+                </p>                
+              </div>
+            <% }) %>
+            
+            <% if (!C || C.length === 0) { %>
+              <div class="md:col-span-3 text-gray-500 py-10 text-center">
+                尚未設定核心價值項目（請到後台新增 core values items）
+              </div>
+            <% } %>
+          </div>
+        
+        </div>
+      </section>
+
+    <% } %>
+  <% }) %>
+
+  <!-- 3) 聯絡 / 地圖（來自 基本資料 info） -->
+
+<section id="traffic-info" class="py-16 px-6 bg-[#f7f9fc]">
+  <div class="container mx-auto max-w-6xl">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+
+      <!-- 左：資訊卡 -->
+      <div class="space-y-6">
+
+        <!-- 診所地址 -->
+        <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#e7f5f3] flex items-center justify-center text-[#2b7f73]">
+              <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold text-gray-900 mb-2">診所地址</h3>
+              <p class="text-gray-700 leading-relaxed"><%= I.address || "（尚未設定）" %></p>
+
+              <% if (I.google_map_url) { %>
+                <a class="inline-flex items-center gap-2 mt-3 text-sm font-bold text-[#2b7f73] hover:underline"
+                   href="<%= I.google_map_url %>" target="_blank" rel="noopener noreferrer">
+                  開啟 Google 導航 <span aria-hidden="true">→</span>
+                </a>
+              <% } %>
+            </div>
+          </div>
+        </div>
+
+        <!-- 交通建議 -->
+        <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#e7f5f3] flex items-center justify-center text-[#2b7f73]">
+              <i class="fa-solid fa-bus"></i>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold text-gray-900 mb-3">交通建議</h3>
+              <div class="prose prose-sm prose-gray max-w-none">
+                <%- I.transport_html || "<p class='text-gray-500'>（尚未設定）</p>" %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 停車資訊 -->
+        <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#e7f5f3] flex items-center justify-center text-[#2b7f73]">
+              <i class="fa-solid fa-square-parking"></i>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold text-gray-900 mb-3">停車資訊</h3>
+              <div class="prose prose-sm prose-gray max-w-none">
+                <%- I.parking_html || "<p class='text-gray-500'>（尚未設定）</p>" %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 預約專線 -->
+        <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#e7f5f3] flex items-center justify-center text-[#2b7f73]">
+              <i class="fa-solid fa-phone"></i>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold text-gray-900 mb-2">預約專線</h3>
+              <div class="text-3xl font-extrabold tracking-wide text-[#2b7f73]">
+                <%= I.phone || "（尚未設定）" %>
+              </div>
+              <p class="text-xs text-gray-500 mt-2">門診時間皆可來電預約</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 右：地圖（撐滿高度，接近方形） -->
+      <div class="lg:col-span-2 h-full min-h-[640px] bg-gray-200 rounded-2xl overflow-hidden shadow-sm border border-gray-100">
+        <% if (I.google_map_url) { %>
+          <iframe
+            src="<%= I.google_map_url %>"
+            class="w-full h-full"
+            style="border:0"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        <% } else { %>
+          <div class="h-full w-full flex items-center justify-center text-gray-500">
+             （尚未設定地圖連結）
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>

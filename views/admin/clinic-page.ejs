@@ -1,0 +1,379 @@
+<style>
+  /* 避免 Quill 容器把下面蓋住 */
+  .js-quill { margin-bottom: 12px; }
+  .js-quill .ql-container { min-height: 220px; }
+</style>
+
+<% if (saved) { %>
+  <div class="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800">
+    已儲存 ✅
+  </div>
+<% } %>
+
+<section class="bg-white border border-slate-200 rounded-2xl p-4 mb-6">
+  <div class="flex items-center justify-between gap-3 flex-wrap">
+    <div>
+      <div class="text-lg font-semibold">Hero（頁首）</div>
+      <div class="text-sm text-slate-500">可管理：標題、副標題、圖片、圖片 alt</div>
+    </div>
+  </div>
+
+  <form class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4" method="POST" action="/admin/clinic-page/settings" enctype="multipart/form-data">
+    <div>
+      <label class="text-sm text-slate-600">Hero 標題</label>
+      <input class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" name="hero_title" value="<%= settings?.hero_title || '' %>">
+    </div>
+    <div>
+      <label class="text-sm text-slate-600">Hero 副標題</label>
+      <input class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" name="hero_subtitle" value="<%= settings?.hero_subtitle || '' %>">
+    </div>
+
+    <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+      <div class="md:col-span-2">
+        <label class="text-sm text-slate-600">Hero 圖片（上傳會覆蓋）</label>
+        <input type="file" accept="image/*" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" name="hero_image">
+        <div class="text-xs text-slate-500 mt-1">
+          目前：<code><%= settings?.hero_image_path || '(尚未設定)' %></code>
+        </div>
+
+        <% if (settings?.hero_image_path) { %>
+          <div class="mt-3">
+            <div class="text-xs text-slate-500 mb-2">預覽</div>
+            <div class="relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+            <div
+              id="heroPreview"
+              class="relative w-full overflow-hidden"
+              data-height="<%= settings?.hero_height || 'medium' %>"
+            >
+              <img
+                src="<%= settings.hero_image_path %>"
+                alt="<%= settings?.hero_image_alt || 'Hero preview' %>"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            </div>
+          </div>
+        <% } %>
+      </div>
+      <div>
+        <label class="text-sm text-slate-600">圖片 alt</label>
+        <input class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" name="hero_image_alt" value="<%= settings?.hero_image_alt || '' %>">
+      </div>
+      <div>
+        <label class="text-sm text-slate-600">Hero 高度</label>
+        <select
+          class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2"
+          name="hero_height"
+          id="heroHeightSelect"
+        >
+          <option value="small"  <%= settings?.hero_height === 'small' ? 'selected' : '' %>>小（40vh）</option>
+          <option value="medium" <%= !settings?.hero_height || settings?.hero_height === 'medium' ? 'selected' : '' %>>中（60vh，建議）</option>
+          <option value="large"  <%= settings?.hero_height === 'large' ? 'selected' : '' %>>大（80vh）</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="md:col-span-2 flex items-center justify-end">
+      <button class="px-4 py-2 rounded-xl bg-primary text-white font-medium hover:opacity-90">儲存 Hero</button>
+    </div>
+  </form>
+</section>
+
+<section class="bg-white border border-slate-200 rounded-2xl p-4">
+  <div class="flex items-center justify-between gap-3 flex-wrap">
+    <div>
+      <div class="text-lg font-semibold">Blocks（內容區塊）</div>
+      <div class="text-sm text-slate-500">可管理：順序、左右、外框、圖片標題/副標題/位置、區塊標題、富文本內容、啟用/停用</div>
+    </div>
+
+    <div class="flex gap-2">
+      <form method="POST" action="/admin/clinic-page/blocks/new">
+        <input type="hidden" name="type" value="content">
+        <button class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50">+ 新增內容區塊</button>
+      </form>
+      <% const hasCore = blocks.some(b => b.type === 'core_values'); %>
+      <% if (!hasCore) { %>
+        <form method="POST" action="/admin/clinic-page/blocks/new">
+          <input type="hidden" name="type" value="core_values">
+          <button class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50">+ 新增核心價值區塊</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="mt-4 space-y-4">
+    <% if (!blocks || blocks.length === 0) { %>
+      <div class="text-slate-500 text-sm">尚無區塊。你可以先新增內容區塊。</div>
+    <% } %>
+
+    <% blocks.forEach((b, idx) => { %>
+      <div id="block-<%= b.id %>" class="border border-slate-200 rounded-2xl overflow-hidden">
+        <div class="p-4 bg-slate-50 flex items-start justify-between gap-3 flex-wrap">
+          <div class="min-w-[240px]">
+            <div class="text-sm text-slate-500">
+              #<%= idx + 1 %> ・
+              <span class="font-medium text-slate-700"><%= b.type === 'core_values' ? '核心價值區塊' : '內容區塊' %></span>
+              ・ sort=<%= b.sort_order %>
+              ・ <%= b.is_active ? '顯示中' : '已隱藏' %>
+            </div>
+            <div class="text-base font-semibold mt-1"><%= b.block_title || '(未命名)' %></div>
+            <% if (b.block_subtitle) { %>
+              <div class="text-sm text-slate-500"><%= b.block_subtitle %></div>
+            <% } %>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2">
+            <form method="POST" action="/admin/clinic-page/blocks/<%= b.id %>/move">
+              <input type="hidden" name="dir" value="up">
+              <button class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-white">↑</button>
+            </form>
+            <form method="POST" action="/admin/clinic-page/blocks/<%= b.id %>/move">
+              <input type="hidden" name="dir" value="down">
+              <button class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-white">↓</button>
+            </form>
+            </div>
+            <div class="flex items-center gap-2 border-l border-slate-200 pl-2 ml-1">
+<details class="group clinic-details" data-block-id="<%= b.id %>">
+              <summary class="list-none cursor-pointer px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 select-none">
+                <span class="group-open:hidden">編輯</span>
+                <span class="hidden group-open:inline">收起</span>
+              </summary>
+              <div class="p-4 bg-white border-t border-slate-200">
+                <% if (b.type === 'core_values') { %>
+                  <div id="core-values" class="space-y-4">
+                    <div class="text-sm text-slate-600">核心價值區塊本身可排序/啟用；卡片內容在下方管理。</div>
+
+                    <form method="POST" action="/admin/clinic-page/blocks/<%= b.id %>">
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label class="text-sm text-slate-600">區塊標題</label>
+                          <input class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" name="block_title" value="<%= b.block_title || '' %>">
+                        </div>
+                        <div>
+                          <label class="text-sm text-slate-600">區塊副標題（可選）</label>
+                          <input class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" name="block_subtitle" value="<%= b.block_subtitle || '' %>">
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                          <label class="inline-flex items-center gap-2">
+                            <input type="checkbox" name="is_active" value="1" <%= b.is_active ? 'checked' : '' %> />
+                            <span class="text-sm">啟用（顯示）</span>
+                          </label>
+                        </div>
+
+                        <div class="md:col-span-2 flex justify-end">
+                          <button class="px-4 py-2 rounded-xl bg-primary text-white font-medium hover:opacity-90">儲存區塊</button>
+                        </div>
+                      </div>
+                    </form>
+
+                    <div class="border-t border-slate-200 pt-4">
+                      <div class="flex items-center justify-between gap-3 flex-wrap">
+                        <div class="font-semibold">核心價值卡片</div>
+                        <form method="POST" action="/admin/clinic-page/core-values/<%= b.id %>/items/new" class="flex gap-2 flex-wrap">
+                          <input class="w-16 rounded-xl border border-slate-300 px-3 py-2" name="badge_text" placeholder="培" />
+                          <input class="w-64 rounded-xl border border-slate-300 px-3 py-2" name="title" placeholder="標題" required />
+                          <textarea
+                            name="body"
+                            rows="4"
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 leading-7 resize-y min-h-[120px]"
+                            placeholder="內容（可換行）"
+                          ></textarea>                          
+                          <button class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50">+ 新增</button>
+                        </form>
+                      </div>
+
+                      <div class="mt-3 space-y-3">
+                        <% (coreItems || []).forEach((it) => { %>
+                          <form method="POST" action="/admin/clinic-page/core-values/items/<%= it.id %>" class="grid grid-cols-1 md:grid-cols-12 gap-2 items-start border border-slate-200 rounded-2xl p-3">
+                            <input type="hidden" name="id" value="<%= it.id %>">
+                            <div class="md:col-span-1">
+                              <label class="text-xs text-slate-500">徽章</label>
+                              <input class="mt-1 w-full rounded-xl border border-slate-300 px-2 py-2" name="badge_text" value="<%= it.badge_text || '' %>">
+                            </div>
+                            <div class="md:col-span-3">
+                              <label class="text-xs text-slate-500">標題</label>
+                              <input class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" name="title" value="<%= it.title %>" required>
+                            </div>
+                            <div class="md:col-span-5">
+                              <label class="text-xs text-slate-500">內容</label>
+                              <textarea
+                                name="body"
+                                rows="5"
+                                class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 leading-7 resize-y min-h-[140px]"
+                              ><%= it.body || '' %></textarea>
+                            </div>
+                            <div class="md:col-span-1">
+                              <label class="text-xs text-slate-500">順序</label>
+                              <input class="mt-1 w-full rounded-xl border border-slate-300 px-2 py-2" name="sort_order" value="<%= it.sort_order %>">
+                            </div>
+                            <div class="md:col-span-1 flex items-center gap-2 mt-6">
+                              <input type="checkbox" name="is_active" value="1" <%= it.is_active ? 'checked' : '' %>>
+                              <span class="text-sm">顯示</span>
+                            </div>
+                            <div class="md:col-span-1 flex gap-2 mt-6 justify-end">
+                              <button class="px-3 py-2 rounded-xl bg-primary text-white font-medium hover:opacity-90">儲存</button>
+                            </div>
+                          </form>
+                          <form method="POST" action="/admin/clinic-page/core-values/items/<%= it.id %>/delete" class="mt-2">
+                            <button class="text-sm text-rose-600 hover:underline">刪除卡片</button>
+                          </form>
+                        <% }) %>
+                      </div>
+                    </div>
+                  </div>
+                <% } else { %>
+                  <form method="POST" action="/admin/clinic-page/blocks/<%= b.id %>" enctype="multipart/form-data" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label class="text-sm text-slate-600">區塊標題</label>
+                        <input class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" name="block_title" value="<%= b.block_title || '' %>">
+                      </div>
+                      <div>
+                        <label class="text-sm text-slate-600">區塊副標題（可選）</label>
+                        <input class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" name="block_subtitle" value="<%= b.block_subtitle || '' %>">
+                      </div>
+
+                      <div>
+                        <label class="text-sm text-slate-600">圖片左右</label>
+                        <select class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" name="image_position">
+                          <option value="left" <%= b.image_position === 'left' ? 'selected' : '' %>>左</option>
+                          <option value="right" <%= b.image_position === 'right' ? 'selected' : '' %>>右</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label class="text-sm text-slate-600">圖片外框</label>
+                        <select class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" name="image_frame_style">
+                          <option value="none" <%= b.image_frame_style === 'none' ? 'selected' : '' %>>無</option>
+                          <option value="rounded" <%= b.image_frame_style === 'rounded' ? 'selected' : '' %>>圓角</option>
+                          <option value="rounded_border" <%= b.image_frame_style === 'rounded_border' ? 'selected' : '' %>>圓角 + 外框</option>
+                          <option value="shadow" <%= b.image_frame_style === 'shadow' ? 'selected' : '' %>>陰影</option>
+                          <option value="circle" <%= b.image_frame_style === 'circle' ? 'selected' : '' %>>圓形（頭像）</option>
+                          <option value="pill_shadow">大圓角白底陰影</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label class="text-sm text-slate-600">圖片比例</label>
+                        <select class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" name="image_ratio">
+                          <option value="1:1" <%= b.image_ratio === '1:1' ? 'selected' : '' %>>1:1</option>
+                          <option value="4:3" <%= b.image_ratio === '4:3' ? 'selected' : '' %>>4:3</option>
+                          <option value="16:9" <%= b.image_ratio === '16:9' ? 'selected' : '' %>>16:9</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label class="text-sm text-slate-600">圖片 alt</label>
+                        <input class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" name="image_alt" value="<%= b.image_alt || '' %>">
+                      </div>
+
+                      <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+                        <div class="md:col-span-2">
+                          <label class="text-sm text-slate-600">圖片（上傳會覆蓋）</label>
+                          <input type="file" accept="image/*" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" name="image">
+                          <div class="text-xs text-slate-500 mt-1">目前：<code><%= b.image_path || '(尚未設定)' %></code></div>
+                        </div>
+                        <div>
+                          <label class="text-sm text-slate-600">顯示</label>
+                          <label class="mt-2 inline-flex items-center gap-2">
+                            <input type="checkbox" name="is_active" value="1" <%= b.is_active ? 'checked' : '' %> />
+                            <span class="text-sm">啟用（顯示）</span>
+                          </label>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label class="text-sm text-slate-600">照片標題</label>
+                        <input class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" name="caption_title" value="<%= b.caption_title || '' %>">
+                      </div>
+                      <div>
+                        <label class="text-sm text-slate-600">照片副標題</label>
+                        <input class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" name="caption_subtitle" value="<%= b.caption_subtitle || '' %>">
+                      </div>
+
+                      <div class="md:col-span-2">
+                        <label class="text-sm text-slate-600">照片標題位置</label>
+                        <select class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" name="caption_position">
+                          <option value="bottom-right" <%= b.caption_position === 'bottom-right' ? 'selected' : '' %>>右下（範本院長）</option>
+                          <option value="bottom-left" <%= b.caption_position === 'bottom-left' ? 'selected' : '' %>>左下</option>
+                          <option value="top-right" <%= b.caption_position === 'top-right' ? 'selected' : '' %>>右上</option>
+                          <option value="top-left" <%= b.caption_position === 'top-left' ? 'selected' : '' %>>左上</option>
+                          <option value="below" <%= b.caption_position === 'below' ? 'selected' : '' %>>照片下方</option>
+                        </select>
+                      </div>
+
+                      <div class="md:col-span-2">
+                        <label class="text-sm text-slate-600">內文（富文本）</label>
+                        <textarea id="content_html_<%= b.id %>" name="content_html" hidden><%- b.content_html || '' %></textarea>
+                        <div class="mt-2 js-quill relative z-0" data-input="content_html_<%= b.id %>"></div>
+                        <div class="text-xs text-slate-500 mt-2">
+                          支援：粗體/底線/顏色/大小/對齊/清單/連結。字型不開放，以避免整頁風格跑掉。
+                        </div>
+                      </div>
+                      <div class="md:col-span-2 flex items-center justify-between relative z-10">
+                        <button type="submit"
+                                class="px-4 py-2 rounded-xl bg-primary text-white font-medium hover:opacity-90">
+                          儲存區塊
+                        </button>
+                      </div>
+
+                    </div>
+                  </form>
+                <% } %>
+              </div>
+            </details>
+
+            <form method="POST" action="/admin/clinic-page/blocks/<%= b.id %>/delete" onsubmit="return confirm('確定要刪除此區塊？');">
+                          <button class="px-3 py-2 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50">刪除</button>
+                        </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<script>
+  // 讓「編輯」下拉：單擊即可切換，且一次只開一個區塊
+  (function () {
+    const all = Array.from(document.querySelectorAll('details.clinic-details'));
+    all.forEach((d) => {
+      const s = d.querySelector('summary');
+      if (!s) return;
+      s.addEventListener('click', (e) => {
+        e.preventDefault();
+        const willOpen = !d.open;
+        all.forEach((x) => { if (x !== d) x.open = false; });
+        d.open = willOpen;
+      });
+    });
+  })();
+
+  (function () {
+    const map = {
+      small: '40vh',
+      medium: '60vh',
+      large: '80vh'
+    };
+
+    const select = document.getElementById('heroHeightSelect');
+    const preview = document.getElementById('heroPreview');
+    if (!select || !preview) return;
+
+    function applyHeight(val) {
+      preview.style.height = map[val] || map.medium;
+    }
+
+    // 初始化
+    applyHeight(select.value);
+
+    // 即時切換
+    select.addEventListener('change', () => {
+      applyHeight(select.value);
+    });
+  })();
+</script>

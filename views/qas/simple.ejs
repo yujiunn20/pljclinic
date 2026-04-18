@@ -1,0 +1,17 @@
+<%
+  const meta = {
+    bandBg: "bg-teal-50",
+    iconColor: "text-teal-500",
+    tagBg: "bg-teal-100",
+    tagText: "text-teal-700",
+    icon: "fas fa-comment-dots",
+  };
+
+  const html = data.body_html || data.text || "";
+
+  const bodyHtml = `
+    <div><span class="font-bold text-teal-700 mr-2">A:</span><span>${html}</span></div>
+  `;
+%>
+
+<%- include("./_card", { q, meta, bodyHtml }) %>

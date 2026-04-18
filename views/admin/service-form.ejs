@@ -1,0 +1,397 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-semibold"><%= service ? '編輯診療項目' : '新增診療項目' %></h1>
+
+    <div class="flex items-center gap-3">
+      <a href="/admin/services" class="text-slate-600 hover:text-slate-900">← 回列表</a>
+      <% if (service) { %>
+        <a href="/admin/services/<%= service.id %>/items" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition">
+          <i class="fa-solid fa-grid-2"></i> 管理卡片小方塊
+        </a>
+        <a href="/services/<%= service.slug %>" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 transition">
+          <i class="fa-solid fa-up-right-from-square"></i> 開啟前台
+        </a>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (saved) { %>
+    <div class="p-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+      已儲存 ✅
+    </div>
+  <% } %>
+
+  <% if (err) { %>
+    <div class="p-3 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">
+      發生錯誤：<%= err %>
+    </div>
+  <% } %>
+
+  <div class="bg-white border rounded-2xl p-6">
+    <form method="POST" action="<%= service ? ('/admin/services/' + service.id + '/edit') : '/admin/services/new' %>" class="space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700">標題</label>
+          <input name="title" value="<%= service?.title || '' %>" class="mt-1 w-full px-3 py-2 border rounded-lg" required />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700">Slug（網址用）</label>
+          <input name="slug" value="<%= service?.slug || '' %>" class="mt-1 w-full px-3 py-2 border rounded-lg" placeholder="例如：chronic-care" />
+          <p class="text-xs text-slate-500 mt-1">提示：改 slug 會改前台網址。</p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700">副標題</label>
+          <input name="subtitle" value="<%= service?.subtitle || '' %>" class="mt-1 w-full px-3 py-2 border rounded-lg" />
+        </div>
+
+        <%
+          const serviceIconOptions = [
+            ["fa-bolt", "fa-bolt（賦能 / H.O.M.E）"],
+            ["fa-weight-scale", "fa-weight-scale（減重）"],
+            ["fa-user-group", "fa-user-group（高齡 / 團隊）"],
+            ["fa-heart-pulse", "fa-heart-pulse（慢性病 / 心血管）"],
+            ["fa-temperature-high", "fa-temperature-high（急性疾病 / 發燒）"],
+            ["fa-stethoscope", "fa-stethoscope（一般診療）"],
+            ["fa-syringe", "fa-syringe（疫苗 / 注射）"],
+            ["fa-scale-balanced", "fa-scale-balanced（代謝 / 體重管理）"],
+            ["fa-wave-square", "fa-wave-square（疼痛 / 生理監測）"],
+            ["fa-hand-holding-heart", "fa-hand-holding-heart（照護 / 高齡）"],
+            ["fa-heart-circle-check", "fa-heart-circle-check（健康守護）"],
+            ["fa-brain", "fa-brain（神經 / 認知）"],
+            ["fa-bone", "fa-bone（骨骼 / 關節）"],
+            ["fa-person-walking", "fa-person-walking（復健 / 動作）"],
+            ["fa-dumbbell", "fa-dumbbell（運動 / 肌力）"],
+            ["fa-bed", "fa-bed（睡眠）"],
+            ["fa-lungs", "fa-lungs（呼吸道）"],
+            ["fa-stomach", "fa-stomach（腸胃）"],
+            ["fa-eye", "fa-eye（視覺 / 檢查）"],
+            ["fa-ear-listen", "fa-ear-listen（耳鼻喉）"],
+            ["fa-notes-medical", "fa-notes-medical（醫療評估 / 紀錄）"],
+            ["fa-briefcase-medical", "fa-briefcase-medical（整合門診）"],
+            ["fa-shield-virus", "fa-shield-virus（感染 / 預防）"],
+            ["fa-kit-medical", "fa-kit-medical（醫療處置）"],
+            ["fa-pills", "fa-pills（藥物）"],
+            ["fa-droplet", "fa-droplet（血液 / 檢驗）"],
+            ["fa-dna", "fa-dna（生物醫學）"],
+            ["fa-wheelchair", "fa-wheelchair（輔具 / 復健）"],
+            ["fa-child", "fa-child（兒童）"],
+            ["fa-person-pregnant", "fa-person-pregnant（婦女照護）"]
+          ];
+        %>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700">Icon</label>
+        
+          <select
+            id="service-icon-select"
+            name="icon"
+            class="mt-1 w-full px-3 py-2 border rounded-lg"
+          >
+            <option value="">請選擇 icon</option>
+            <% serviceIconOptions.forEach(([val, label]) => { %>
+              <option value="<%= val %>" <%= (service?.icon || '') === val ? 'selected' : '' %>>
+                <%= label %>
+              </option>
+            <% }) %>
+          </select>
+                
+          <p class="text-xs text-slate-500 mt-2">
+            前台會自動加上 <code>fa-solid</code>，這裡只要選 <code>fa-bolt</code> 這種值即可。
+          </p>
+        </div>        
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700">卡片簡介（列表頁用）</label>
+        <textarea name="desc" rows="3" class="mt-1 w-full px-3 py-2 border rounded-lg"><%= service?.desc || '' %></textarea>
+      </div>
+
+      <div class="flex flex-wrap gap-6 items-center">
+        <label class="inline-flex items-center gap-2">
+          <input type="checkbox" name="is_published" <%= (service && service.is_published) || (!service) ? 'checked' : '' %> />
+          <span class="text-sm text-slate-700">已發佈</span>
+        </label>
+
+        <label class="inline-flex items-center gap-2">
+          <input type="checkbox" name="is_featured" <%= service?.is_featured ? 'checked' : '' %> />
+          <span class="text-sm text-slate-700">精選卡片</span>
+        </label>
+
+        <div class="flex items-center gap-2">
+          <span class="text-sm text-slate-700">排序</span>
+          <input type="number" name="sort_order" value="<%= service?.sort_order ?? 0 %>" class="w-24 px-3 py-2 border rounded-lg" />
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <button class="px-5 py-2.5 rounded-lg bg-primary text-white hover:bg-primary-dark transition" type="submit">
+          儲存
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <% if (service) { %>
+    <!-- ===== Blocks 管理（詳細頁內容）===== -->
+    <div class="bg-white border rounded-2xl p-6 space-y-6">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold">詳細頁內容（Blocks）</h2>
+        <p class="text-sm text-slate-500">支援文字 / 圖片 / 影片（嵌入）</p>
+      </div>
+
+      <!-- 現有 blocks -->
+      <div class="space-y-4">
+        <% (blocks || []).forEach(b => { %>
+          <div class="border rounded-xl p-4">
+            <div class="flex items-center justify-between gap-3">
+              <div class="text-sm font-medium text-slate-700">
+                <%= b.block_type.toUpperCase() %> · #<%= b.id %>
+              </div>
+              <div class="flex items-center gap-2">
+                <form method="POST" action="/admin/services/<%= service.id %>/blocks/<%= b.id %>/move">
+                  <input type="hidden" name="dir" value="up" />
+                  <button class="px-2 py-1 text-sm border rounded hover:bg-slate-50" type="submit">↑</button>
+                </form>
+                <form method="POST" action="/admin/services/<%= service.id %>/blocks/<%= b.id %>/move">
+                  <input type="hidden" name="dir" value="down" />
+                  <button class="px-2 py-1 text-sm border rounded hover:bg-slate-50" type="submit">↓</button>
+                </form>
+                <form method="POST" action="/admin/services/<%= service.id %>/blocks/<%= b.id %>/delete" onsubmit="return confirm('刪除這個區塊？（圖片會同時刪檔）');">
+                  <button class="px-2 py-1 text-sm border border-rose-200 text-rose-700 rounded hover:bg-rose-50" type="submit">刪除</button>
+                </form>
+              </div>
+            </div>
+
+<div class="mt-3">
+  <% if (b.block_type === 'text') { %>
+    <div class="prose max-w-none mb-4">
+      <%- b.data?.html || '' %>
+    </div>
+
+    <details class="mt-2">
+      <summary class="cursor-pointer text-sm text-slate-600 hover:text-slate-900">編輯文字</summary>
+
+        <form method="POST" action="/admin/services/<%= service.id %>/blocks/<%= b.id %>/edit" class="mt-3 space-y-3">
+          <input type="hidden" name="block_id" value="<%= b.id %>" />
+          <input type="hidden" name="block_type" value="text" />
+          <input type="hidden" name="html" id="textHtml-<%= b.id %>" />
+
+        <div id="editor-<%= b.id %>" class="border rounded-lg min-h-[160px]"></div>
+
+        <button
+          class="px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition"
+          type="submit"
+          onclick="if (window.__quills['<%= b.id %>']) { document.getElementById('textHtml-<%= b.id %>').value = window.__quills['<%= b.id %>'].root.innerHTML; }">
+          更新文字
+        </button>
+      </form>
+    </details>
+
+  <% } else if (b.block_type === 'image') { %>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start mb-4">
+      <div class="border rounded-lg overflow-hidden">
+        <img src="<%= b.data?.src || '' %>" alt="<%= b.data?.alt || '' %>" class="w-full h-auto" />
+      </div>
+      <div class="text-sm text-slate-700 space-y-1">
+        <div><span class="text-slate-500">alt：</span><%= b.data?.alt || '' %></div>
+        <div><span class="text-slate-500">caption：</span><%= b.data?.caption || '' %></div>
+        <div class="text-slate-500 break-all"><%= b.data?.src || '' %></div>
+      </div>
+    </div>
+
+    <details class="mt-2">
+      <summary class="cursor-pointer text-sm text-slate-600 hover:text-slate-900">編輯圖片資訊 / 更換圖片</summary>
+
+        <form method="POST" action="/admin/services/<%= service.id %>/blocks/<%= b.id %>/edit" enctype="multipart/form-data" class="mt-3 space-y-3">
+          <input type="hidden" name="block_id" value="<%= b.id %>" />
+          <input type="hidden" name="block_type" value="image" />
+          <input type="hidden" name="src" value="<%= b.data?.src || '' %>" />
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <input name="alt" value="<%= b.data?.alt || '' %>" class="px-3 py-2 border rounded-lg" placeholder="alt（可空）" />
+          <input name="caption" value="<%= b.data?.caption || '' %>" class="px-3 py-2 border rounded-lg" placeholder="caption（可空）" />
+        </div>
+
+        <div class="text-sm text-slate-600">
+          <div class="mb-1">更換圖片（不選檔就只更新 alt/caption）：</div>
+          <input type="file" name="image" accept="image/*" />
+        </div>
+
+        <button class="px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition" type="submit">
+          更新圖片
+        </button>
+      </form>
+    </details>
+
+  <% } else if (b.block_type === 'embed') { %>
+    <div class="text-sm text-slate-700 mb-4">
+      <div><span class="text-slate-500">url：</span><span class="break-all"><%= b.data?.url || '' %></span></div>
+      <div><span class="text-slate-500">aspect：</span><%= b.data?.aspect || '16:9' %></div>
+    </div>
+
+    <details class="mt-2">
+      <summary class="cursor-pointer text-sm text-slate-600 hover:text-slate-900">編輯嵌入</summary>
+
+        <form method="POST" action="/admin/services/<%= service.id %>/blocks/<%= b.id %>/edit" class="mt-3 space-y-3">
+          <input type="hidden" name="block_id" value="<%= b.id %>" />
+          <input type="hidden" name="block_type" value="embed" />
+
+        <input name="url" value="<%= b.data?.url || '' %>" class="w-full px-3 py-2 border rounded-lg" required />
+
+        <div class="flex items-center gap-3">
+          <label class="inline-flex items-center gap-2">
+            <input type="radio" name="aspect" value="16:9" <%= (b.data?.aspect || '16:9') === '16:9' ? 'checked' : '' %> />
+            <span class="text-sm">16:9</span>
+          </label>
+          <label class="inline-flex items-center gap-2">
+            <input type="radio" name="aspect" value="4:3" <%= (b.data?.aspect || '') === '4:3' ? 'checked' : '' %> />
+            <span class="text-sm">4:3</span>
+          </label>
+        </div>
+
+        <button class="px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition" type="submit">
+          更新嵌入
+        </button>
+      </form>
+    </details>
+  <% } %>
+</div>
+
+
+            </div>
+          </div>
+        <% }) %>
+
+        <% if (!blocks || blocks.length === 0) { %>
+          <div class="text-slate-500">目前尚未新增任何區塊。</div>
+        <% } %>
+      </div>
+
+      <hr class="my-2" />
+
+      <!-- 新增 Text -->
+      <div class="space-y-3">
+        <h3 class="font-semibold">新增文字區塊</h3>
+
+        <form method="POST" action="/admin/services/<%= service.id %>/blocks/text" class="space-y-3">
+          <input type="hidden" name="html" id="textBlockHtml" />
+          <div id="editor" class="border rounded-lg min-h-[180px]"></div>
+          <button class="px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition" type="submit" onclick="if (window.quill) { document.getElementById('textBlockHtml').value = window.quill.root.innerHTML; }">
+            新增文字
+          </button>
+        </form>
+      </div>
+
+      <!-- 新增 Image -->
+      <div class="space-y-3">
+        <h3 class="font-semibold">新增圖片區塊</h3>
+
+        <form method="POST" action="/admin/services/<%= service.id %>/blocks/image" enctype="multipart/form-data" class="space-y-3">
+          <input type="file" name="image" accept="image/*" required />
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <input name="alt" placeholder="alt（可空）" class="px-3 py-2 border rounded-lg" />
+            <input name="caption" placeholder="caption（可空）" class="px-3 py-2 border rounded-lg" />
+          </div>
+          <button class="px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition" type="submit">
+            新增圖片
+          </button>
+        </form>
+      </div>
+
+      <!-- 新增 Embed -->
+      <div class="space-y-3">
+        <h3 class="font-semibold">新增影片/嵌入區塊</h3>
+
+        <form method="POST" action="/admin/services/<%= service.id %>/blocks/embed" class="space-y-3">
+          <input name="url" placeholder="請貼嵌入 URL（例如 YouTube embed）" class="w-full px-3 py-2 border rounded-lg" required />
+          <div class="flex items-center gap-3">
+            <label class="inline-flex items-center gap-2">
+              <input type="radio" name="aspect" value="16:9" checked />
+              <span class="text-sm">16:9</span>
+            </label>
+            <label class="inline-flex items-center gap-2">
+              <input type="radio" name="aspect" value="4:3" />
+              <span class="text-sm">4:3</span>
+            </label>
+          </div>
+          <button class="px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition" type="submit">
+            新增嵌入
+          </button>
+          <p class="text-xs text-slate-500">建議使用 YouTube 的「嵌入」連結（/embed/...），避免被瀏覽器擋住。</p>
+        </form>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+<!-- Quill -->
+<link href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
+
+<%
+  const textBlockSeeds = (blocks || [])
+    .filter(b => b.block_type === "text")
+    .map(b => ({
+      id: b.id,
+      html: b.data?.html || ""
+    }));
+%>
+
+<script id="service-text-block-seeds" type="application/json"><%- JSON.stringify(textBlockSeeds) %></script>
+
+<script>
+  window.__quills = window.__quills || {};
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const toolbarOptions = [
+      [{ header: [1, 2, 3, false] }],
+      ["bold", "italic", "underline", "strike"],
+      [{ color: [] }, { background: [] }],
+      [{ align: [] }],
+      [{ list: "ordered" }, { list: "bullet" }],
+      ["link", "clean"]
+    ];
+
+    // 1. 新增文字區塊 editor
+    const mainEditorEl = document.getElementById("editor");
+    if (mainEditorEl) {
+      window.quill = new Quill(mainEditorEl, {
+        theme: "snow",
+        modules: {
+          toolbar: toolbarOptions
+        }
+      });
+    }
+
+    // 2. 既有文字區塊 editors
+    const seedEl = document.getElementById("service-text-block-seeds");
+    let textBlocks = [];
+
+    if (seedEl) {
+      try {
+        textBlocks = JSON.parse(seedEl.textContent || "[]");
+      } catch (err) {
+        console.error("Failed to parse text block seeds:", err);
+        textBlocks = [];
+      }
+    }
+
+    textBlocks.forEach(function (item) {
+      const el = document.getElementById("editor-" + item.id);
+      if (!el) return;
+
+      const q = new Quill(el, {
+        theme: "snow",
+        modules: {
+          toolbar: toolbarOptions
+        }
+      });
+
+      q.root.innerHTML = item.html || "";
+      window.__quills[String(item.id)] = q;
+    });
+
+  });
+</script>

@@ -1,0 +1,135 @@
+<%
+  function normalizeEmbedUrl(url){
+    if (!url) return "";
+
+    let v = String(url).trim();
+
+    // YouTube watch -> embed
+    if (v.includes("youtube.com/watch")) {
+      const match = v.match(/[?&]v=([^&]+)/);
+      if (match && match[1]) {
+        return `https://www.youtube.com/embed/${match[1]}`;
+      }
+    }
+
+    // youtu.be -> embed
+    if (v.includes("youtu.be/")) {
+      const match = v.match(/youtu\.be\/([^?&/]+)/);
+      if (match && match[1]) {
+        return `https://www.youtube.com/embed/${match[1]}`;
+      }
+    }
+
+    // YouTube shorts -> embed
+    if (v.includes("youtube.com/shorts/")) {
+      const match = v.match(/youtube\.com\/shorts\/([^?&/]+)/);
+      if (match && match[1]) {
+        return `https://www.youtube.com/embed/${match[1]}`;
+      }
+    }
+
+    return v;
+  }
+%>
+
+<section class="bg-slate-50 border-b">
+  <div class="max-w-6xl mx-auto px-4 py-10">
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+        <div>
+          <p class="text-sm text-slate-500">診療項目</p>
+          <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900"><%= service.title %></h1>
+          <% if (service.subtitle) { %>
+            <p class="mt-2 text-lg text-slate-600"><%= service.subtitle %></p>
+          <% } %>
+          <% if (service.desc) { %>
+            <p class="mt-4 text-slate-600 leading-relaxed"><%= service.desc %></p>
+          <% } %>
+        </div>
+
+        <div class="flex gap-3 flex-wrap">
+          <a href="/consult" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-white hover:bg-primary-dark transition">
+            <i class="fa-regular fa-calendar-check"></i>
+            預約諮詢
+          </a>
+          <a href="/clinic-time" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+            <i class="fa-regular fa-clock"></i>
+            查看門診時間
+          </a>
+        </div>
+      </div>
+
+      <% if (items && items.length) { %>
+        <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <% items.forEach(it => { %>
+            <div class="bg-white border border-slate-200 rounded-xl p-4">
+              <div class="font-semibold text-slate-900"><%= it.label %></div>
+              <% if (it.detail) { %>
+                <div class="mt-1 text-slate-600 text-sm leading-relaxed"><%= it.detail %></div>
+              <% } %>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-6xl mx-auto px-4 py-10">
+  <% if (!blocks || blocks.length === 0) { %>
+    <div class="text-slate-500">目前尚未新增內容。</div>
+  <% } %>
+
+  <div class="space-y-6">
+    <% (blocks || []).forEach(b => { %>
+
+      <% if (b.block_type === "text") { %>
+        <article class="prose prose-slate max-w-none">
+          <%- (b.data && b.data.html) ? b.data.html : "" %>
+        </article>
+
+      <% } else if (b.block_type === "image") { %>
+        <figure class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <img
+            src="<%= (b.data && b.data.src) ? b.data.src : '' %>"
+            alt="<%= (b.data && b.data.alt) ? b.data.alt : '' %>"
+            class="w-full h-auto"
+          />
+          <% if (b.data && b.data.caption) { %>
+            <figcaption class="px-5 py-4 text-sm text-slate-600"><%= b.data.caption %></figcaption>
+          <% } %>
+        </figure>
+
+      <% } else if (b.block_type === "embed") { %>
+        <%
+          const rawUrl = (b.data && b.data.url) ? b.data.url : '';
+          const embedUrl = normalizeEmbedUrl(rawUrl);
+          const aspect = (b.data && b.data.aspect) ? b.data.aspect : '16:9';
+          const ratioClass =
+            aspect === '4:3' ? 'pt-[75%]' :
+            aspect === '1:1' ? 'pt-[100%]' :
+            'pt-[56.25%]';
+        %>
+
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div class="relative w-full <%= ratioClass %>">
+            <iframe
+              src="<%= embedUrl %>"
+              class="absolute inset-0 w-full h-full"
+              frameborder="0"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen>
+            </iframe>
+          </div>
+        </div>
+      <% } %>
+
+    <% }) %>
+  </div>
+
+  <div class="mt-10">
+    <a href="/services" class="text-primary hover:underline">← 回診療項目</a>
+  </div>
+</section>

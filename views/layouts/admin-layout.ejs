@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title || '後台 - 培力佳診所' %></title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { primary: '#72bdb2' } } } };
+  </script>
+  <%- headExtra || '' %>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <div class="min-h-screen flex">
+
+    <% if (isAdmin) { %>
+    <aside class="w-64 bg-white border-r border-slate-200 hidden md:flex md:flex-col">
+      <div class="p-5 border-b border-slate-200">
+        <div class="flex items-center gap-2">
+          <% if (clinic && clinic.logo_path) { %>
+            <img
+              src="<%= clinic.logo_path %>"
+              alt="<%= clinicName %> logo"
+              class="h-8 w-8 object-contain"
+            />
+          <% } %>
+          
+          <span class="font-semibold text-lg text-slate-800">
+            <%= clinicName %>
+          </span>
+        </div>
+      </div>
+
+      <nav class="p-3 flex-1 space-y-1">
+        <a class="block px-3 py-2 rounded-lg hover:bg-slate-100 <%= active==='dashboard'?'bg-slate-100 font-medium':'' %>" href="/admin">總覽</a>
+        <a class="block px-3 py-2 rounded-lg hover:bg-slate-100 <%= active==='info'?'bg-slate-100 font-medium':'' %>" href="/admin/info">基本資料</a>
+        <a class="block px-3 py-2 rounded-lg hover:bg-slate-100 <%= active==='team'?'bg-slate-100 font-medium':'' %>" href="/admin/team">醫療團隊</a>
+        <a class="block px-3 py-2 rounded-lg hover:bg-slate-100 <%= active==='services'?'bg-slate-100 font-medium':'' %>" href="/admin/services">診療項目</a>
+        <a class="block px-3 py-2 rounded-lg hover:bg-slate-100 <%= active==='slides'?'bg-slate-100 font-medium':'' %>" href="/admin/slides">首頁輪播</a>
+        <a class="block px-3 py-2 rounded-lg hover:bg-slate-100 <%= active==='clinic-page' ? 'bg-slate-100 font-medium' : '' %>" href="/admin/clinic-page">關於我們</a>
+
+        <div class="space-y-1">
+          <a class="block px-3 py-2 rounded-lg hover:bg-slate-100 <%= active==='news'?'bg-slate-100 font-medium':'' %>" href="/admin/news">最新消息</a>
+          <a class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-600 ml-3" href="/admin/news-categories">- 分類管理</a>
+        </div>
+
+        <div class="space-y-1">
+          <a class="block px-3 py-2 rounded-lg hover:bg-slate-100 <%= active==='health'?'bg-slate-100 font-medium':'' %>" href="/admin/health-info">衛教專欄</a>
+          <a class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-600 ml-3" href="/admin/health-categories">- 分類管理</a>
+        </div>
+
+        <a class="block px-3 py-2 rounded-lg hover:bg-slate-100 <%= active==='qas'?'bg-slate-100 font-medium':'' %>" href="/admin/qas">Q&A</a>
+
+        <div class="space-y-1">
+          <a class="block px-3 py-2 rounded-lg hover:bg-slate-100 <%= active==='clinic_time'?'bg-slate-100 font-medium':'' %>" href="/admin/clinic-time">門診時間</a>
+          <a class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-600 ml-3 <%= active==='clinic_time_items'?'bg-slate-100 font-medium':'' %>" href="/admin/clinic-time/items">- 選項庫</a>
+          <a class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-600 ml-3 <%= active==='clinic_time_announcement'?'bg-slate-100 font-medium':'' %>" href="/admin/clinic-time/announcement">- 異動公告</a>
+        </div>
+
+        <a class="block px-3 py-2 rounded-lg hover:bg-slate-100 <%= active==='analytics'?'bg-slate-100 font-medium':'' %>" href="/admin/analytics">
+          瀏覽統計
+        </a>
+      </nav>
+
+      <div class="p-3 border-t border-slate-200 space-y-1">
+        <a class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700" href="/">回到前台</a>
+        <a class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700" href="/admin/logout">登出</a>
+      </div>
+    </aside>
+    <% } %>
+
+    <main class="flex-1">
+      <header class="bg-white border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+          <div class="font-semibold"><%= title || '後台' %></div>
+
+          <% if (isAdmin) { %>
+          <div class="flex items-center gap-3">
+            <!-- 手機用：快速導航 -->
+            <div class="md:hidden flex-1">
+              <select
+                class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white"
+                onchange="if(this.value) location.href=this.value;"
+              >
+                <option value="">選擇管理項目…</option>
+                <option value="/admin" <%= active==='dashboard'?'selected':'' %>>總覽</option>
+                <option value="/admin/info" <%= active==='info'?'selected':'' %>>基本資料</option>
+                <option value="/admin/team" <%= active==='team'?'selected':'' %>>醫療團隊</option>
+                <option value="/admin/services" <%= active==='services'?'selected':'' %>>診療項目</option>
+                <option value="/admin/slides" <%= active==='slides'?'selected':'' %>>首頁輪播</option>
+                <option value="/admin/clinic-page" <%= active==='clinic-page'?'selected':'' %>>關於我們</option>
+
+                <option value="/admin/news" <%= active==='news'?'selected':'' %>>最新消息</option>
+                <option value="/admin/news-categories">最新消息 - 分類管理</option>
+
+                <option value="/admin/health-info" <%= active==='health'?'selected':'' %>>衛教專欄</option>
+                <option value="/admin/health-categories">衛教專欄 - 分類管理</option>
+
+                <option value="/admin/qas" <%= active==='qas'?'selected':'' %>>Q&A</option>
+
+                <option value="/admin/clinic-time" <%= active==='clinic_time'?'selected':'' %>>門診時間</option>
+                <option value="/admin/clinic-time/items" <%= active==='clinic_time_items'?'selected':'' %>>門診時間 - 選項庫</option>
+                <option value="/admin/clinic-time/announcement" <%= active==='clinic_time_announcement'?'selected':'' %>>門診時間 - 異動公告</option>
+
+                <option value="/">回到前台</option>
+                <option value="/admin/logout">登出</option>
+              </select>
+            </div>
+
+            <div class="text-sm text-slate-500 hidden md:block">/admin</div>
+
+            <a
+              href="/admin/logout"
+              class="hidden md:inline-flex px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm"
+            >
+              登出
+            </a>
+          </div>
+          <% } else { %>
+          <div class="text-sm text-slate-500">請先登入</div>
+          <% } %>
+        </div>
+      </header>
+
+      <section class="max-w-6xl mx-auto p-4">
+        <%- body %>
+      </section>
+    </main>
+  </div>
+
+  <%- scripts || '' %>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-xl font-bold">
+    <%= mode === "new" ? "新增最新消息" : "編輯最新消息" %>
+  </h1>
+  <a href="/admin/news" class="text-sm text-slate-500 hover:underline">
+    ← 回到列表
+  </a>
+</div>
+
+<% if (typeof saved !== "undefined" && saved) { %>
+  <div class="mb-4 p-3 rounded bg-green-50 text-green-700 text-sm">
+    已儲存成功
+  </div>
+<% } %>
+
+<% if (typeof err !== "undefined" && err) { %>
+  <div class="mb-4 p-3 rounded bg-red-50 text-red-700 text-sm">
+    <%= err %>
+  </div>
+<% } %>
+
+<!-- ✅ 外層大表單：只負責「基本資訊」儲存 -->
+<form method="POST"
+      enctype="multipart/form-data"
+      action="<%= mode === 'new' ? '/admin/news' : ('/admin/news/' + post.id) %>"
+      class="space-y-8">
+
+  <!-- 基本資訊 -->
+  <div class="bg-white rounded-xl shadow border border-slate-200 p-6 space-y-5">
+
+    <div>
+      <label class="block text-sm font-medium mb-1">標題</label>
+      <input type="text" name="title" required
+             value="<%= post?.title || '' %>"
+             class="w-full rounded-lg border border-slate-300 px-4 py-2">
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium mb-1">分類</label>
+      <select name="category_id"
+              class="w-full rounded-lg border border-slate-300 px-4 py-2">
+        <option value="">— 未分類 —</option>
+        <% (categories || []).forEach(c => { %>
+          <option value="<%= c.id %>"
+            <%= post?.category_id === c.id ? 'selected' : '' %>>
+            <%= c.name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium mb-1">摘要（卡片顯示）</label>
+      <textarea name="excerpt" rows="3"
+                class="w-full rounded-lg border border-slate-300 px-4 py-2"><%= post?.excerpt || '' %></textarea>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium mb-1">標籤（逗號分隔）</label>
+      <input type="text" name="tags"
+             value="<%= post?.tags_text || '' %>"
+             class="w-full rounded-lg border border-slate-300 px-4 py-2"
+             placeholder="例如：門診異動, 公告">
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium mb-1">封面圖片</label>
+      <input type="file" name="cover" accept="image/*">
+      <% if (post?.cover_image_path) { %>
+        <div class="mt-2">
+          <img src="<%= post.cover_image_path %>" class="h-32 rounded border">
+        </div>
+      <% } %>
+    </div>
+
+    <div class="flex items-center gap-6">
+      <label class="inline-flex items-center gap-2">
+        <!-- ✅ 補 value="1" -->
+        <input type="checkbox" name="is_published" value="1" <%= post?.is_published ? 'checked' : '' %>>
+        <span>發佈</span>
+      </label>
+
+      <label class="inline-flex items-center gap-2">
+        <input
+          type="checkbox"
+          name="is_pinned"
+          value="1"
+          <%= post?.is_pinned ? 'checked' : '' %>
+        >
+        <span class="text-amber-600">置頂公告</span>
+      </label>
+    </div>
+
+    <!-- ✅ 這顆「儲存」只儲存基本資訊（不再包到 blocks，避免巢狀 form） -->
+    <div class="flex justify-end">
+      <button type="submit"
+              class="px-6 py-2 rounded-lg bg-primary text-white hover:bg-primary/90">
+        儲存基本資訊
+      </button>
+    </div>
+  </div>
+</form>
+
+<!-- ========================= -->
+<!-- ✅ Blocks：全部移到外層 form 之外 -->
+<!-- ========================= -->
+
+<!-- Blocks -->
+<% if (mode === "edit") { %>
+  <div class="space-y-4">
+    <h2 class="text-xl font-semibold">內容區塊（Blocks）</h2>
+
+    <% (blocks || []).forEach(b => {
+         const data = JSON.parse(b.data_json || "{}");
+    %>
+      <div class="bg-white rounded shadow p-4">
+        <div class="flex justify-between items-center mb-2">
+          <div class="font-semibold">Block：<%= b.block_type %></div>
+
+          <div class="space-x-3 text-sm">
+            <form method="POST"
+                  action="/admin/news/<%= post.id %>/blocks/<%= b.id %>/move"
+                  class="inline">
+              <input type="hidden" name="dir" value="up">
+              <button type="submit" class="text-slate-500 hover:text-black">↑</button>
+            </form>
+
+            <form method="POST"
+                  action="/admin/news/<%= post.id %>/blocks/<%= b.id %>/move"
+                  class="inline">
+              <input type="hidden" name="dir" value="down">
+              <button type="submit" class="text-slate-500 hover:text-black">↓</button>
+            </form>
+
+            <% if (b.block_type === 'text') { %>
+              <button type="button"
+                      class="text-primary hover:underline"
+                      data-edit-text
+                      data-block-id="<%= b.id %>"
+                      data-html="<%- encodeURIComponent(data.html || '') %>">
+                編輯
+              </button>
+            <% } %>
+
+            <form method="POST"
+                  action="/admin/news/<%= post.id %>/blocks/<%= b.id %>/delete"
+                  class="inline"
+                  onsubmit="return confirm('刪除這個區塊？');">
+              <button type="submit" class="text-red-600 hover:underline">刪除</button>
+            </form>
+          </div>
+        </div>
+
+        <% if (b.block_type === 'text') { %>
+          <div class="prose max-w-none">
+            <%- data.html %>
+          </div>
+        <% } else if (b.block_type === 'image') { %>
+          <img src="<%= data.src %>" class="max-h-48 rounded">
+          <div class="text-slate-500 text-sm mt-1"><%= data.caption %></div>
+        <% } else if (b.block_type === 'embed') { %>
+          <div class="text-slate-500 text-sm"><%= data.url %></div>
+        <% } else { %>
+          <div class="text-slate-500 text-sm">（未知 block_type）</div>
+        <% } %>
+      </div>
+    <% }) %>
+
+    <!-- 新增 / 編輯 文字區塊（共用同一個表單） -->
+    <form method="POST"
+          action="/admin/news/<%= post.id %>/blocks"
+          enctype="multipart/form-data"
+          class="bg-white rounded shadow p-4 space-y-3">
+
+      <input type="hidden" name="block_type" value="text">
+      <input type="hidden" name="html" id="text-block-html">
+      <input type="hidden" name="block_id" id="text-block-id">
+
+      <div>
+        <div class="font-semibold mb-2">新增 / 編輯文字內容</div>
+        <div id="quill-editor" class="h-48 bg-white"></div>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button type="button"
+                id="text-block-cancel"
+                class="px-4 py-2 bg-slate-200 rounded hidden">
+          取消編輯
+        </button>
+
+        <button type="submit"
+                id="text-block-submit"
+                class="px-4 py-2 bg-primary text-white rounded">
+          ＋ 新增文字區塊
+        </button>
+      </div>
+    </form>
+
+    <!-- 新增圖片區塊（上傳檔案） -->
+    <form method="POST"
+          action="/admin/news/<%= post.id %>/blocks"
+          enctype="multipart/form-data"
+          class="bg-white rounded shadow p-4 space-y-3">
+
+      <input type="hidden" name="block_type" value="image">
+
+      <div class="font-semibold">新增圖片區塊</div>
+
+      <div>
+        <label class="block font-medium mb-1">上傳圖片</label>
+        <input type="file" name="image" accept="image/*" required>
+        <div class="text-xs text-slate-500 mt-1">支援 jpg / png / webp / gif</div>
+      </div>
+
+      <div>
+        <label class="block font-medium mb-1">替代文字（alt，可選）</label>
+        <input name="alt" class="w-full border rounded px-3 py-2" placeholder="例如：公告示意圖">
+      </div>
+
+      <div>
+        <label class="block font-medium mb-1">圖片說明（caption，可選）</label>
+        <input name="caption" class="w-full border rounded px-3 py-2" placeholder="例如：春節期間門診異動">
+      </div>
+
+      <div class="text-right">
+        <button class="px-4 py-2 bg-primary text-white rounded">＋ 新增圖片</button>
+      </div>
+    </form>
+
+    <!-- 新增影片/嵌入區塊（貼 URL） -->
+    <form method="POST"
+          action="/admin/news/<%= post.id %>/blocks"
+          enctype="multipart/form-data"
+          class="bg-white rounded shadow p-4 space-y-3">
+
+      <input type="hidden" name="block_type" value="embed">
+
+      <div class="font-semibold">新增影片/嵌入區塊</div>
+
+      <div>
+        <label class="block font-medium mb-1">影片連結（YouTube/Vimeo/其他）</label>
+        <input name="url" class="w-full border rounded px-3 py-2"
+               placeholder="https://www.youtube.com/watch?v=...">
+        <div class="text-xs text-slate-500 mt-1">前台會依你原本 news.ejs 的方式呈現</div>
+      </div>
+
+      <div class="text-right">
+        <button class="px-4 py-2 bg-primary text-white rounded">＋ 新增影片</button>
+      </div>
+    </form>
+  </div>
+<% } else { %>
+  <div class="text-sm text-slate-500">
+    先儲存一次「最新消息」後，才可以新增內容區塊（Blocks）。
+  </div>
+<% } %>

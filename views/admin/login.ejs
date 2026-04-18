@@ -1,0 +1,22 @@
+<div class="max-w-md mx-auto">
+  <div class="bg-white border border-slate-200 rounded-2xl p-6">
+    <h1 class="text-xl font-semibold">後台登入（骨架）</h1>
+    <p class="mt-2 text-sm text-slate-600">先放版面。之後會接 session + bcrypt + 權限保護。</p>
+
+    <form class="mt-5 space-y-3" method="post" action="/admin/login">
+      <div>
+        <label class="text-sm text-slate-700">帳號</label>
+        <input name="username" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2" placeholder="admin" />
+      </div>
+      <div>
+        <label class="text-sm text-slate-700">密碼</label>
+        <input name="password" type="password" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2" placeholder="••••" />
+      </div>
+      <button type="submit" class="w-full px-3 py-2 rounded-xl bg-primary text-white hover:opacity-90">登入</button>
+    </form>
+
+    <div class="mt-4 text-xs text-slate-500">
+      目前 POST /admin/login 只是示範，會直接導回 /admin。
+    </div>
+  </div>
+</div>

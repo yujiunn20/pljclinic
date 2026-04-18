@@ -1,0 +1,40 @@
+<%
+  const esc = (s) => String(s ?? "")
+    .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+
+  const meta = { bandBg:"bg-teal-50", iconColor:"text-teal-500", tagBg:"bg-teal-100", tagText:"text-teal-700", icon:"fas fa-check-circle" };
+
+  const intro = (data.intro_html ?? data.intro ?? "").toString();
+  const items = Array.isArray(data.items) ? data.items : [];
+
+  const li = items.map(i => {
+    const label = esc(i.label || "");
+    const htmlPart = (i.html ?? i.text ?? "").toString();
+
+    // per-item icon: check | line | info | none (default: check)
+    const iconKey = (i.icon || "check").toString();
+    let iconHtml = `<i class="fas fa-check-circle text-green-500 mt-1 mr-3 flex-shrink-0"></i>`;
+    if (iconKey === "line") {
+      iconHtml = `<i class="fab fa-line text-2xl text-green-500 mt-0.5 mr-3 flex-shrink-0"></i>`;
+    } else if (iconKey === "info") {
+      iconHtml = `<i class="fas fa-info-circle text-teal-500 mt-1 mr-3 flex-shrink-0"></i>`;
+    } else if (iconKey === "none") {
+      iconHtml = `<span class="w-6 mr-3 flex-shrink-0"></span>`;
+    }
+
+    return `
+      <li class="flex items-start">
+        ${iconHtml}
+        <span><strong>${label}${label ? "：" : ""}</strong>${htmlPart}</span>
+      </li>
+    `;
+  }).join("");
+
+  const bodyHtml = `
+    <div class="mb-2"><span class="font-bold text-teal-700 mr-2">A:</span>${intro}</div>
+    <ul class="list-none space-y-2 mt-3 ml-1">${li}</ul>
+  `;
+%>
+
+<%- include("./_card", { q, data, meta, bodyHtml }) %>

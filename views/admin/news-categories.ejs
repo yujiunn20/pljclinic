@@ -1,0 +1,132 @@
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-xl font-bold">最新消息分類管理</h1>
+</div>
+
+<% if (saved) { %>
+  <div class="mb-4 p-3 rounded bg-green-50 text-green-700 text-sm">
+    已儲存成功
+  </div>
+<% } %>
+
+<%
+  const COLORS = [
+    { label: "灰", class: "bg-slate-500" },
+    { label: "藍", class: "bg-blue-500" },
+    { label: "綠", class: "bg-green-500" },
+    { label: "黃", class: "bg-amber-500" },
+    { label: "紅", class: "bg-red-500" },
+    { label: "紫", class: "bg-purple-500" },
+    { label: "粉", class: "bg-pink-500" },
+    { label: "青", class: "bg-teal-500" },
+  ];
+%>
+
+<!-- 新增分類 -->
+<form method="POST" action="/admin/news-categories"
+      class="bg-white rounded-xl shadow border border-slate-200 p-6 mb-8 space-y-4">
+
+  <h2 class="font-semibold text-slate-700">新增分類</h2>
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+    <input type="text" name="name" required
+           placeholder="分類名稱"
+           class="rounded-lg border border-slate-300 px-3 py-2">
+
+    <!-- 顏色下拉 -->
+    <select name="color"
+            class="rounded-lg border border-slate-300 px-3 py-2">
+      <option value="">— 選擇顏色 —</option>
+      <% COLORS.forEach(c => { %>
+        <option value="<%= c.class %>">
+          <%= c.label %>
+        </option>
+      <% }) %>
+    </select>
+
+    <input type="number" name="sort_order" value="0"
+           class="rounded-lg border border-slate-300 px-3 py-2">
+
+    <label class="inline-flex items-center gap-2 text-sm">
+      <input type="checkbox" name="is_active" checked>
+      啟用
+    </label>
+  </div>
+
+  <button type="submit"
+          class="px-4 py-2 rounded-lg bg-primary text-white hover:bg-primary/90">
+    新增分類
+  </button>
+</form>
+
+<!-- 分類列表 -->
+<div class="bg-white rounded-xl shadow border border-slate-200 overflow-x-auto">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-100 text-slate-600">
+      <tr>
+        <th class="p-3 text-left">名稱</th>
+        <th class="p-3 text-left">顏色</th>
+        <th class="p-3 text-center">排序</th>
+        <th class="p-3 text-center">狀態</th>
+        <th class="p-3 text-center">操作</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% if (!categories || categories.length === 0) { %>
+        <tr>
+          <td colspan="5" class="p-6 text-center text-slate-500">
+            尚無分類
+          </td>
+        </tr>
+      <% } %>
+
+      <% categories.forEach(c => { %>
+        <tr class="border-t">
+          <form method="POST" action="/admin/news-categories/<%= c.id %>">
+            <td class="p-3">
+              <input type="text" name="name" value="<%= c.name %>"
+                     class="w-full rounded border border-slate-300 px-2 py-1">
+            </td>
+
+            <td class="p-3">
+              <select name="color"
+                      class="rounded border border-slate-300 px-2 py-1">
+                <option value="">— 無 —</option>
+                <% COLORS.forEach(col => { %>
+                  <option value="<%= col.class %>"
+                    <%= c.color === col.class ? "selected" : "" %>>
+                    <%= col.label %>
+                  </option>
+                <% }) %>
+              </select>
+            </td>
+
+            <td class="p-3 text-center">
+              <input type="number" name="sort_order" value="<%= c.sort_order %>"
+                     class="w-20 rounded border border-slate-300 px-2 py-1 text-center">
+            </td>
+
+            <td class="p-3 text-center">
+              <input type="checkbox" name="is_active" <%= c.is_active ? "checked" : "" %>>
+            </td>
+
+            <td class="p-3 text-center space-x-2">
+              <button type="submit" class="text-primary hover:underline">
+                儲存
+              </button>
+          </form>
+
+          <form method="POST"
+                action="/admin/news-categories/<%= c.id %>/delete"
+                class="inline"
+                onsubmit="return confirm('確定要刪除或停用此分類？');">
+            <button class="text-red-500 hover:underline" type="submit">
+              刪除
+            </button>
+          </form>
+            </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

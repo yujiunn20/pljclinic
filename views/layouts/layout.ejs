@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= (typeof title !== 'undefined' && title) ? title : clinicName %></title>
+  
+  <%
+    const isHome = active === 'home';
+  
+    const metaDescription =
+      (typeof description !== 'undefined' && description)
+        ? description
+        : (
+            isHome
+              ? '培力佳診所位於新北三重，提供減重門診、猛健樂、瘦瘦筆、戒菸門診、慢性病管理與健康諮詢服務。'
+              : clinicName
+          );
+  
+    const metaKeywords =
+      (typeof keywords !== 'undefined' && keywords)
+        ? keywords
+        : (
+            isHome
+              ? '培力佳診所,三重診所,三重減重門診,減重門診,猛健樂,瘦瘦筆,戒菸門診,慢性病管理,健康管理'
+              : ''
+          );
+  %>
+  
+  <meta name="description" content="<%= metaDescription %>">
+  <% if (metaKeywords) { %>
+    <meta name="keywords" content="<%= metaKeywords %>">
+  <% } %>
+  
+  <link rel="icon" type="image/png" href="/favicon.png" />
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#72bdb2',
+            'primary-light': '#e6f0ef',
+            'primary-dark': '#4c867b',
+            'primary-text-light': '#cbe2e0',
+          },
+          fontFamily: {
+            sans: ['Noto Sans TC', 'Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Icons (Font Awesome) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Lucide (optional) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body{ font-family: 'Noto Sans TC', 'Inter', sans-serif; background-color:#f7f9fc; }
+    .container{ max-width: 1200px; }
+    .section-title{ position:relative; padding-bottom:0.5rem; margin-bottom:2rem; }
+    .section-title::after{ content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:50px; height:4px; background-color:#72bdb2; border-radius:2px; }
+  </style>
+
+  <%- (typeof headExtra !== 'undefined' && headExtra) ? headExtra : '' %>
+</head>
+<body class="text-gray-800 flex flex-col min-h-screen">
+
+  <!-- Header / Navbar (照 index 風格) -->
+  <header class="bg-white shadow-sm sticky top-0 z-50">
+    <nav class="container mx-auto px-6 py-4 flex flex-wrap justify-between items-center">
+      <a href="/" class="text-2xl font-bold text-primary flex items-center">
+        <img src="/images/logo.jpg" alt="<%= (clinic && clinic.name) ? clinic.name + ' Logo' : '培力佳診所 Logo' %>" class="h-10 mr-2" onerror="this.style.display='none'">
+        <%= clinicName %>
+      </a>
+
+      <button id="mobile-menu-btn" class="md:hidden text-gray-600 hover:text-primary focus:outline-none" aria-label="開啟選單">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+
+      <div class="hidden md:flex space-x-6 items-center">
+        <a href="/clinic" class="<%= active==='clinic' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %> transition duration-300 font-medium">關於我們</a>
+        <a href="/team" class="<%= active==='team' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %> transition duration-300 font-medium">醫療團隊</a>
+        <a href="/services" class="<%= active==='services' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %> transition duration-300 font-medium">診療項目</a>
+        <a href="/news" class="<%= active==='news' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %> transition duration-300 font-medium">最新消息</a>
+        <a href="/health-info" class="<%= active==='health' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %> transition duration-300 font-medium">衛教專欄</a>
+        <a href="/qas" class="<%= active==='qas' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %> transition duration-300 font-medium">常見Q&A</a>
+        <a href="/clinic-time" class="<%= active==='clinic_time' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %> transition duration-300 font-medium">門診時間</a>
+        <a href="/consult" class="bg-primary text-white px-4 py-2 rounded-full hover:bg-primary-dark transition duration-300 font-medium">預約諮詢</a>
+      </div>
+    </nav>
+
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t p-4 space-y-2">
+      <a href="/clinic" class="block <%= active==='clinic' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %>">關於我們</a>
+      <a href="/team" class="block <%= active==='team' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %>">醫療團隊</a>
+      <a href="/services" class="block <%= active==='services' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %>">診療項目</a>
+      <a href="/news" class="block <%= active==='news' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %>">最新消息</a>
+      <a href="/health-info" class="block <%= active==='health' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %>">衛教專欄</a>
+      <a href="/qas" class="block <%= active==='qas' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %>">常見Q&A</a>
+      <a href="/clinic-time" class="block <%= active==='clinic_time' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %>">門診時間</a>
+      <a href="/consult" class="block text-primary font-bold">預約諮詢</a>
+    </div>
+  </header>
+
+  <!-- Page content -->
+  <main class="flex-grow">
+    <%- body %>
+  </main>
+
+  <!-- Footer (通用版) -->
+  <footer class="bg-gray-800 text-gray-300 py-12 mt-12">
+    <div class="container mx-auto px-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div>
+          <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+            <span class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-xs"><i class="fa-solid fa-hospital"></i></span>
+            <%= clinicName %>
+          </h3>
+          <% if (clinic && clinic.mission_html) { %>
+            <div class="mb-4 text-sm leading-relaxed">
+              <%- clinic.mission_html %>
+            </div>
+          <% } else { %>
+            <p class="mb-4 text-sm leading-relaxed">
+              致力於提供高品質的醫療服務，以病人為中心，守護社區健康。
+            </p>
+          <% } %>
+          <div class="flex space-x-4">
+            <% if (clinic && clinic.facebook_url) { %>
+              <a href="<%= clinic.facebook_url %>" target="_blank" rel="noopener" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center hover:bg-primary transition" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+            <% } %>
+            <% if (clinic && clinic.line_url) { %>
+              <a href="<%= clinic.line_url %>" target="_blank" rel="noopener" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center hover:bg-primary transition" aria-label="LINE"><i class="fa-brands fa-line"></i></a>
+            <% } %>
+            <% if (clinic && clinic.instagram_url) { %>
+              <a href="<%= clinic.instagram_url %>" target="_blank" rel="noopener" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center hover:bg-primary transition" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <% } %>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-lg font-semibold text-white mb-4">快速連結</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="/clinic-time" class="hover:text-primary transition">本周門診時刻表</a></li>
+            <li><a href="/team" class="hover:text-primary transition">醫療團隊介紹</a></li>
+            <li><a href="/news" class="hover:text-primary transition">最新消息</a></li>
+            <li><a href="/consult" class="hover:text-primary transition">預約諮詢</a></li>
+            <li><a href="/clinic#traffic-info" class="hover:text-primary transition">交通指引</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-lg font-semibold text-white mb-4">聯絡我們</h4>
+          <ul class="space-y-3 text-sm">
+            <li class="flex items-start">
+              <i class="fa-solid fa-location-dot mt-1 mr-3 text-primary"></i>
+              <span><%= (clinic && clinic.address) ? clinic.address : '' %></span>
+            </li>
+            <li class="flex items-center">
+              <i class="fa-solid fa-phone mr-3 text-primary"></i>
+              <span><%= (clinic && clinic.phone) ? clinic.phone : '' %></span>
+            </li>
+            <li class="flex items-center">
+              <i class="fa-regular fa-clock mr-3 text-primary"></i>
+              <span>
+                <%- nl2br(
+                  (clinic && clinic.business_hours)
+                    ? clinic.business_hours
+                    : '週一至週六 09:00-21:00\n(週日休診)'
+                ) %>
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-gray-700 mt-10 pt-6 text-center text-xs text-gray-500">
+        &copy; <%= new Date().getFullYear() %> <%= (clinic && clinic.name) ? clinic.name : '培力佳診所' %>. All Rights Reserved.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    }
+
+    // Lucide icons (if any)
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  </script>
+
+  <%- (typeof scripts !== 'undefined' && scripts) ? scripts : '' %>
+</body>
+</html>

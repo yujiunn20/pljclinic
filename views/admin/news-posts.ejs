@@ -1,0 +1,137 @@
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-xl font-bold">最新消息管理</h1>
+  <a href="/admin/news/new"
+     class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white hover:bg-primary/90">
+    ＋ 新增最新消息
+  </a>
+</div>
+
+<% if (saved) { %>
+  <div class="mb-4 p-3 rounded bg-green-50 text-green-700 text-sm">
+    已儲存成功
+  </div>
+<% } %>
+
+<div class="overflow-x-auto bg-white rounded-xl shadow border border-slate-200">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-100 text-slate-600">
+      <tr>
+        <th class="p-3 text-left">標題</th>
+        <th class="p-3 text-left">分類</th>
+        <th class="p-3 text-center">置頂</th>
+        <th class="p-3 text-center">狀態</th>
+        <th class="p-3 text-center">排序</th>
+        <th class="p-3 text-center">操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (!posts || posts.length === 0) { %>
+        <tr>
+          <td colspan="6" class="p-6 text-center text-slate-500">
+            尚無最新消息
+          </td>
+        </tr>
+      <% } %>
+
+      <% (posts || []).forEach(p => { %>
+        <tr class="border-t">
+          <td class="p-3 font-medium">
+            <%= p.title %>
+          </td>
+
+          <td class="p-3">
+            <% if (p.category_name) { %>
+              <span class="inline-flex items-center gap-2 text-xs px-2 py-1 rounded-full <%= p.category_color || 'bg-slate-200 text-slate-700' %>">
+                <%= p.category_name %>
+              </span>
+            <% } else { %>
+              <span class="text-slate-400 text-xs">未分類</span>
+            <% } %>
+          </td>
+
+          <td class="p-3 text-center">
+            <% if (p.is_pinned) { %>
+              <span class="text-amber-500 font-bold">✔</span>
+            <% } %>
+          </td>
+
+          <td class="p-3 text-center">
+            <% if (p.is_published) { %>
+              <span class="text-green-600 text-xs font-medium">已發佈</span>
+            <% } else { %>
+              <span class="text-slate-400 text-xs">草稿</span>
+            <% } %>
+          </td>
+
+          <td class="p-3 text-center text-slate-500">
+            <%= p.sort_order %>
+          </td>
+
+          <td class="p-3 text-center space-x-3">
+            <a href="/admin/news/<%= p.id %>/edit"
+               class="text-primary hover:underline">編輯</a>
+
+            <form method="POST"
+                  action="/admin/news/<%= p.id %>/delete"
+                  class="inline"
+                  onsubmit="return confirm('確定要刪除這則最新消息？');">
+              <button class="text-red-500 hover:underline" type="submit">
+                刪除
+              </button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<% if (pagination && pagination.totalPages > 1) {
+  const cur = pagination.page;
+  const total = pagination.totalPages;
+  const start = Math.max(2, cur - 2);
+  const end   = Math.min(total - 1, cur + 2);
+
+  function link(p){ return `/admin/news?page=${p}`; }
+%>
+
+<nav class="mt-6 flex justify-center items-center gap-2 flex-wrap" aria-label="Pagination">
+  <a href="<%= link(Math.max(1, cur - 1)) %>"
+     class="px-4 py-2 rounded-md border text-sm
+       <%= cur === 1 ? 'text-slate-300 pointer-events-none border-slate-200' : 'bg-white hover:bg-slate-50 border-slate-200' %>">
+    上一頁
+  </a>
+
+  <a href="<%= link(1) %>"
+     class="px-4 py-2 rounded-md border text-sm
+       <%= cur === 1 ? 'bg-primary text-white border-primary' : 'bg-white hover:bg-slate-50 border-slate-200' %>">
+    1
+  </a>
+
+  <% if (start > 2) { %><span class="px-2 text-slate-400">…</span><% } %>
+
+  <% for (let i = start; i <= end; i++) { %>
+    <a href="<%= link(i) %>"
+       class="px-4 py-2 rounded-md border text-sm
+         <%= cur === i ? 'bg-primary text-white border-primary' : 'bg-white hover:bg-slate-50 border-slate-200' %>">
+      <%= i %>
+    </a>
+  <% } %>
+
+  <% if (end < total - 1) { %><span class="px-2 text-slate-400">…</span><% } %>
+
+  <a href="<%= link(total) %>"
+     class="px-4 py-2 rounded-md border text-sm
+       <%= cur === total ? 'bg-primary text-white border-primary' : 'bg-white hover:bg-slate-50 border-slate-200' %>">
+    <%= total %>
+  </a>
+
+  <a href="<%= link(Math.min(total, cur + 1)) %>"
+     class="px-4 py-2 rounded-md border text-sm
+       <%= cur === total ? 'text-slate-300 pointer-events-none border-slate-200' : 'bg-white hover:bg-slate-50 border-slate-200' %>">
+    下一頁
+  </a>
+</nav>
+
+<% } %>
+

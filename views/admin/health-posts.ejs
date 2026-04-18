@@ -1,0 +1,190 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-semibold">衛教文章管理</h1>
+
+    <div class="flex items-center gap-3">
+      <a href="/admin/health-categories"
+         class="text-sm text-slate-600 hover:underline">
+        管理分類
+      </a>
+
+      <a href="/admin/health-info/new"
+         class="px-4 py-2 bg-primary text-white rounded">
+        ＋ 新增文章
+      </a>
+    </div>
+  </div>
+<!-- 衛教資訊頁面介紹文字 -->
+<div class="bg-white border rounded-2xl p-5">
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h2 class="text-base font-semibold">衛教資訊頁面介紹文字</h2>
+      <p class="text-sm text-slate-500 mt-1">
+        顯示在前台「衛教資訊」頁面標題下方
+      </p>
+    </div>
+  </div>
+
+  <form method="POST" action="/admin/site-settings/health-info-intro" class="mt-4">
+    <textarea
+      name="value"
+      rows="3"
+      class="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+      placeholder="請輸入衛教資訊頁的介紹文字"
+    ><%= healthInfoIntro || '' %></textarea>
+
+    <div class="mt-3 flex items-center justify-between">
+      <div class="text-xs text-slate-400">建議 1–2 行，支援換行</div>
+      <button
+        type="submit"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white hover:bg-primary-dark transition"
+      >
+        儲存頁面介紹文字
+      </button>
+    </div>
+  </form>
+</div>
+
+  <% if (typeof saved !== 'undefined' && saved) { %>
+    <div class="rounded bg-green-50 text-green-700 px-4 py-2">
+      ✔ 已儲存
+    </div>
+  <% } %>
+
+  <div class="bg-white rounded shadow overflow-x-auto">
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-100">
+        <tr>
+          <th class="p-3 text-left">標題</th>
+          <th class="p-3 text-left">分類</th>
+          <th class="p-3 text-center">排序</th>
+          <th class="p-3 text-center">狀態</th>
+          <th class="p-3 text-center">更新時間</th>
+          <th class="p-3 text-center">操作</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <% if (!posts || posts.length === 0) { %>
+          <tr>
+            <td colspan="6" class="p-6 text-center text-slate-500">
+              尚無文章
+            </td>
+          </tr>
+        <% } %>
+
+        <% posts.forEach(p => { %>
+          <tr class="border-t">
+
+            <!-- 標題 -->
+            <td class="p-3">
+              <div class="font-medium text-slate-800">
+                <%= p.title %>
+              </div>
+              <div class="text-xs text-slate-400">
+                /health-info/<%= p.slug %>
+              </div>
+            </td>
+
+            <!-- 分類 -->
+            <td class="p-3">
+              <% if (p.category_name) { %>
+                <span class="<%= p.category_color || 'bg-slate-600' %> text-white text-xs font-semibold px-2 py-1 rounded">
+                  <%= p.category_name %>
+                </span>
+              <% } else { %>
+                <span class="text-xs text-slate-400">未分類</span>
+              <% } %>
+            </td>
+
+            <!-- 排序 -->
+            <td class="p-3 text-center">
+              <%= p.sort_order %>
+            </td>
+
+            <!-- 狀態 -->
+            <td class="p-3 text-center">
+              <% if (p.is_published) { %>
+                <span class="text-green-600 font-medium">已發佈</span>
+              <% } else { %>
+                <span class="text-slate-400">草稿</span>
+              <% } %>
+            </td>
+
+            <!-- 更新時間 -->
+            <td class="p-3 text-center text-xs text-slate-500">
+              <%= (p.updated_at || p.created_at || '').slice(0, 10) %>
+            </td>
+
+            <!-- 操作 -->
+            <td class="p-3 text-center space-x-3">
+              <a href="/admin/health-info/<%= p.id %>/edit"
+                 class="text-primary hover:underline">
+                編輯
+              </a>
+
+              <form method="POST"
+                    action="/admin/health-info/<%= p.id %>/delete"
+                    class="inline"
+                    onsubmit="return confirm('確定要刪除這篇文章？');">
+                <button type="submit"
+                        class="text-red-600 hover:underline">
+                  刪除
+                </button>
+              </form>
+            </td>
+
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% if (pagination && pagination.totalPages > 1) {
+    const cur = pagination.page;
+    const total = pagination.totalPages;
+    const start = Math.max(2, cur - 2);
+    const end   = Math.min(total - 1, cur + 2);
+
+    function link(p){ return `/admin/health-info?page=${p}`; }
+  %>
+
+  <nav class="mt-6 flex justify-center items-center gap-2 flex-wrap" aria-label="Pagination">
+    <a href="<%= link(Math.max(1, cur - 1)) %>"
+       class="px-4 py-2 rounded-md border text-sm
+         <%= cur === 1 ? 'text-slate-300 pointer-events-none border-slate-200' : 'bg-white hover:bg-slate-50 border-slate-200' %>">
+      上一頁
+    </a>
+
+    <a href="<%= link(1) %>"
+       class="px-4 py-2 rounded-md border text-sm
+         <%= cur === 1 ? 'bg-primary text-white border-primary' : 'bg-white hover:bg-slate-50 border-slate-200' %>">
+      1
+    </a>
+
+    <% if (start > 2) { %><span class="px-2 text-slate-400">…</span><% } %>
+
+    <% for (let i = start; i <= end; i++) { %>
+      <a href="<%= link(i) %>"
+         class="px-4 py-2 rounded-md border text-sm
+           <%= cur === i ? 'bg-primary text-white border-primary' : 'bg-white hover:bg-slate-50 border-slate-200' %>">
+        <%= i %>
+      </a>
+    <% } %>
+
+    <% if (end < total - 1) { %><span class="px-2 text-slate-400">…</span><% } %>
+
+    <a href="<%= link(total) %>"
+       class="px-4 py-2 rounded-md border text-sm
+         <%= cur === total ? 'bg-primary text-white border-primary' : 'bg-white hover:bg-slate-50 border-slate-200' %>">
+      <%= total %>
+    </a>
+
+    <a href="<%= link(Math.min(total, cur + 1)) %>"
+       class="px-4 py-2 rounded-md border text-sm
+         <%= cur === total ? 'text-slate-300 pointer-events-none border-slate-200' : 'bg-white hover:bg-slate-50 border-slate-200' %>">
+      下一頁
+    </a>
+  </nav>
+
+  <% } %>
+</div>

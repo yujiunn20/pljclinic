@@ -1,0 +1,316 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+    
+    <!-- Left Column: Q&A Articles (Similar to Blog Layout) -->
+    <div class="lg:col-span-8 space-y-8">
+        <!-- 這裡會放動態 Q&A -->
+        <% qas.forEach(q => { 
+          let data = {};
+          try { data = JSON.parse(q.content); } catch(e) {}
+        %>
+        
+          <% if (q.layout_type === 'simple') { %>
+            <%- include('../qas/simple', { q, data }) %>
+          <% } %>
+        
+          <% if (q.layout_type === 'list') { %>
+            <%- include('../qas/list', { q, data }) %>
+          <% } %>
+        
+          <% if (q.layout_type === 'notice') { %>
+            <%- include('../qas/notice', { q, data }) %>
+          <% } %>
+        
+          <% if (q.layout_type === 'pricing') { %>
+            <%- include('../qas/pricing', { q, data }) %>
+          <% } %>
+        
+        <% }) %>
+        <% if (pagination && pagination.totalPages > 1) {
+          const cur = pagination.page;
+          const total = pagination.totalPages;
+          const start = Math.max(2, cur - 2);
+          const end   = Math.min(total - 1, cur + 2);
+        
+          function link(p){
+            return `/qas?`
+              + (currentCategory ? `category=${encodeURIComponent(currentCategory)}&` : '')
+              + (keyword ? `q=${encodeURIComponent(keyword)}&` : '')
+              + `page=${p}`;
+          }
+        %>
+      
+        <nav class="mt-10 flex justify-center items-center gap-2 flex-wrap">
+        
+          <a href="<%= link(Math.max(1, cur - 1)) %>"
+             class="px-4 py-2 rounded-md border text-sm
+               <%= cur === 1 ? 'text-slate-300 pointer-events-none' : 'bg-white hover:bg-slate-50' %>">
+            上一頁
+          </a>
+      
+          <a href="<%= link(1) %>"
+             class="px-4 py-2 rounded-md border text-sm
+               <%= cur === 1 ? 'bg-teal-600 text-white border-teal-600' : 'bg-white hover:bg-slate-50' %>">
+            1
+          </a>
+      
+          <% if (start > 2) { %><span class="px-2 text-slate-400">…</span><% } %>
+      
+          <% for (let i = start; i <= end; i++) { %>
+            <a href="<%= link(i) %>"
+               class="px-4 py-2 rounded-md border text-sm
+                 <%= cur === i ? 'bg-teal-600 text-white border-teal-600' : 'bg-white hover:bg-slate-50' %>">
+              <%= i %>
+            </a>
+          <% } %>
+        
+          <% if (end < total - 1) { %><span class="px-2 text-slate-400">…</span><% } %>
+        
+          <a href="<%= link(total) %>"
+             class="px-4 py-2 rounded-md border text-sm
+               <%= cur === total ? 'bg-teal-600 text-white border-teal-600' : 'bg-white hover:bg-slate-50' %>">
+            <%= total %>
+          </a>
+      
+          <a href="<%= link(Math.min(total, cur + 1)) %>"
+             class="px-4 py-2 rounded-md border text-sm
+               <%= cur === total ? 'text-slate-300 pointer-events-none' : 'bg-white hover:bg-slate-50' %>">
+            下一頁
+          </a>
+      
+        </nav>
+        
+        <% } %>
+        
+        <% if(false){ %>
+        <!-- Q&A Item 1: Registration -->
+        <article class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden hover-lift flex flex-col md:flex-row">
+            <!-- Icon/Image Section for Visual Interest -->
+            <div class="md:w-1/4 bg-teal-50 flex items-center justify-center p-6 md:p-0 border-b md:border-b-0 md:border-r border-slate-100">
+                <i class="fas fa-calendar-check text-4xl text-teal-500 opacity-80"></i>
+            </div>
+            
+            <div class="p-6 md:p-8 flex-1">
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="bg-teal-100 text-teal-700 text-xs px-2 py-1 rounded font-medium">掛號須知</span>
+                    <span class="text-slate-400 text-xs"><i class="far fa-clock mr-1"></i>更新於 2023.10.25</span>
+                </div>
+                <h2 class="text-xl font-bold text-slate-800 mb-3 hover:text-teal-600 transition cursor-pointer">
+                    Q: 請問要如何掛號？
+                </h2>
+                <div class="prose prose-slate text-slate-600 leading-relaxed">
+                    <p class="mb-2">
+                        <span class="font-bold text-teal-700 mr-2">A:</span>
+                        為了提供您最流暢的就醫體驗，我們的掛號方式依據診療項目有所不同：
+                    </p>
+                    <ul class="list-none space-y-2 mt-3 ml-1">
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-teal-500 mt-1 mr-3 flex-shrink-0"></i>
+                            <span><strong>一般健保診療：</strong><br>目前主要採<span class="text-slate-900 font-medium border-b border-teal-200">現場掛號</span>為主，請直接至櫃檯辦理。</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-teal-500 mt-1 mr-3 flex-shrink-0"></i>
+                            <span><strong>自費診療：</strong><br>為確保諮詢品質，歡迎利用診所 <span class="inline-flex items-center text-green-600 font-bold"><i class="fab fa-line mr-1"></i> 官方 LINE</span> 提前線上預約。</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </article>
+        <!-- Q&A Item 3: Documents (New) -->
+        <article class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden hover-lift flex flex-col md:flex-row">
+            <div class="md:w-1/4 bg-teal-50 flex items-center justify-center p-6 md:p-0 border-b md:border-b-0 md:border-r border-slate-100">
+                <i class="fas fa-id-card text-4xl text-teal-500 opacity-80"></i>
+            </div>
+            
+            <div class="p-6 md:p-8 flex-1">
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="bg-teal-100 text-teal-700 text-xs px-2 py-1 rounded font-medium">就醫準備</span>
+                    <span class="text-slate-400 text-xs"><i class="far fa-clock mr-1"></i>更新於 2025.01.07</span>
+                </div>
+                <h2 class="text-xl font-bold text-slate-800 mb-3 hover:text-teal-600 transition cursor-pointer">
+                    Q: 看診需要帶什麼證件?
+                </h2>
+                <div class="prose prose-slate text-slate-600 leading-relaxed">
+                    <p class="mb-2"><span class="font-bold text-teal-700 mr-2">A:</span>請依據您的看診類別準備：</p>
+                    <ul class="list-none space-y-2 ml-1">
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-teal-500 mr-2"></i>
+                            <span><strong>健保診：</strong>請攜帶 <span class="border-b-2 border-teal-200">健保卡</span>。</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-teal-500 mr-2"></i>
+                            <span><strong>自費診：</strong>請攜帶 <span class="border-b-2 border-teal-200">身分證件</span>。</span>
+                        </li>
+                    </ul>
+                    
+                    <div class="mt-4 bg-orange-50 border-l-4 border-orange-400 p-4 rounded-r-lg text-sm text-slate-700">
+                        <p class="font-bold text-orange-800 mb-1"><i class="fas fa-exclamation-triangle mr-1"></i> 健保卡遺失或未攜帶：</p>
+                        <ul class="list-disc list-inside space-y-1 ml-1 opacity-90">
+                            <li>需先繳交<strong>押金 $500</strong>。</li>
+                            <li>依健保署規定，欠卡當次<strong>無法開立連續處方箋</strong>。</li>
+                            <li>當次用藥僅能開立一個月份，無法開二至三個月慢箋。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </article>
+        <!-- Q&A Item 4: Fees (New) -->
+        <article class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden hover-lift flex flex-col md:flex-row">
+            <div class="md:w-1/4 bg-slate-50 flex items-center justify-center p-6 md:p-0 border-b md:border-b-0 md:border-r border-slate-100">
+                <i class="fas fa-tag text-4xl text-slate-400 opacity-80"></i>
+            </div>
+            
+            <div class="p-6 md:p-8 flex-1">
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="bg-slate-200 text-slate-700 text-xs px-2 py-1 rounded font-medium">收費標準</span>
+                    <span class="text-slate-400 text-xs"><i class="far fa-clock mr-1"></i>更新於 2025.01.07</span>
+                </div>
+                <h2 class="text-xl font-bold text-slate-800 mb-3 hover:text-teal-600 transition cursor-pointer">
+                    Q: 掛號費多少?
+                </h2>
+                <div class="prose prose-slate text-slate-600 leading-relaxed w-full">
+                    <p class="mb-3"><span class="font-bold text-teal-700 mr-2">A:</span>本診所收費標準如下：</p>
+                    
+                    <ul class="space-y-3">
+                        <li class="flex flex-col sm:flex-row justify-between sm:items-center border-b border-slate-100 pb-2">
+                            <span class="font-medium text-slate-700">健保診 <span class="text-xs font-normal text-slate-400 ml-1">(依年齡資格不同)</span></span>
+                            <div class="text-right">
+                                <span class="font-bold text-lg text-slate-800">$150 ~ 200</span>
+                                <span class="block text-xs text-slate-400">已含部分負擔 $50</span>
+                            </div>
+                        </li>
+                        <li class="flex flex-col sm:flex-row justify-between sm:items-center border-b border-slate-100 pb-2">
+                            <span class="font-medium text-slate-700">無健保自費診</span>
+                            <span class="font-bold text-lg text-slate-800">$500</span>
+                        </li>
+                        <li class="flex flex-col sm:flex-row justify-between sm:items-center border-b border-slate-100 pb-2">
+                            <span class="font-medium text-slate-700">自費門診諮詢 <span class="text-xs font-normal text-slate-400 block sm:inline ml-0 sm:ml-1">(如猛健樂針劑等療程)</span></span>
+                            <span class="font-bold text-lg text-slate-800">$800</span>
+                        </li>
+                        <li class="flex flex-col sm:flex-row justify-between sm:items-center pt-1">
+                            <span class="font-medium text-slate-700">自費疫苗施打</span>
+                            <div class="text-right">
+                                <span class="font-bold text-lg text-teal-600">免掛號費</span>
+                                <span class="block text-xs text-slate-400">僅收疫苗費用*</span>
+                            </div>
+                        </li>
+                    </ul>
+                    <p class="text-xs text-slate-400 mt-2 bg-slate-50 p-2 rounded">* 備註：若施打疫苗當日同時看健保診，則需收取掛號費。</p>
+                </div>
+            </div>
+        </article>
+        <!-- Q&A Item 2: Payment -->
+        <article class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden hover-lift flex flex-col md:flex-row">
+            <!-- Icon/Image Section -->
+            <div class="md:w-1/4 bg-blue-50 flex items-center justify-center p-6 md:p-0 border-b md:border-b-0 md:border-r border-slate-100">
+                <i class="fas fa-coins text-4xl text-blue-400 opacity-80"></i>
+            </div>
+            
+            <div class="p-6 md:p-8 flex-1">
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded font-medium">付款方式</span>
+                    <span class="text-slate-400 text-xs"><i class="far fa-clock mr-1"></i>更新於 2023.10.25</span>
+                </div>
+                <h2 class="text-xl font-bold text-slate-800 mb-3 hover:text-teal-600 transition cursor-pointer">
+                    Q: 掛號費與診療費如何支付？
+                </h2>
+                <div class="prose prose-slate text-slate-600 leading-relaxed">
+                    <p class="mb-4">
+                        <span class="font-bold text-teal-700 mr-2">A:</span>
+                        診所目前皆以 <span class="font-bold text-slate-800 bg-yellow-100 px-1">現金支付 (Cash)</span> 為主。
+                    </p>
+                    <p class="text-sm text-slate-500 bg-slate-50 p-3 rounded-lg border-l-4 border-slate-300">
+                        <i class="fas fa-info-circle mr-1"></i> 提醒您：看診前請確認隨身攜帶足夠現金，診所附近設有便利商店與 ATM 可供提款。如未來開放信用卡或電子支付，將會另行公告。
+                    </p>
+                </div>
+            </div>
+        </article>
+
+                 
+<% } %>
+<!-- Line Contact Section -->
+         <article class="bg-white rounded-xl shadow-sm border border-slate-100 p-8 flex flex-col items-center text-center">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4 text-[#06C755]">
+                <i class="fab fa-line text-4xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-800 mb-2">還有其他問題嗎？</h3>
+            <p class="text-slate-500 mb-6">歡迎掃描下方 QR Code 或搜尋 ID 加入診所官方 LINE</p>
+            
+            <div class="bg-white p-3 border border-slate-200 rounded-xl shadow-sm mb-4">
+                <% if (clinic && clinic.qrcode_path) { %>
+                    <img src="<%= clinic.qrcode_path %>" class="w-32 h-32">
+                <% } %>
+            </div>
+            <div class="space-y-1 mb-6">
+                <span class="text-slate-400 text-sm uppercase tracking-wide">LINE ID</span>
+                <div class="text-3xl font-bold text-slate-700 font-mono tracking-wider"><%= lineId %></div>
+            </div>
+            <% if (clinic && clinic.line_url) { %>
+                <a href="<%= clinic.line_url %>" target="_blank"
+                    class="inline-flex items-center bg-[#06C755] text-white px-8 py-3 rounded-full font-bold">
+                    <i class="fas fa-user-plus mr-2"></i> 加入好友
+                </a>
+            <% } %>
+        </article>
+    </div>
+    <!-- Right Column: Sidebar (Widgets) -->
+    <aside class="lg:col-span-4 space-y-8">
+        
+        <!-- Widget: Search -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+            <h3 class="font-bold text-slate-800 mb-4 border-l-4 border-teal-500 pl-3">搜尋問題</h3>
+            <form method="GET" action="/qas" class="relative">
+              <% if (currentCategory) { %>
+                <input type="hidden" name="category" value="<%= currentCategory %>">
+              <% } %>
+            
+              <input type="text"
+                name="q"
+                value="<%= keyword || '' %>"
+                placeholder="輸入關鍵字..."
+                class="w-full pl-4 pr-10 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-teal-500 transition">
+            
+              <button class="absolute right-3 top-2.5 text-slate-400 hover:text-teal-600">
+                <i class="fas fa-search"></i>
+              </button>
+            </form>
+        </div>
+        <!-- Widget: Categories -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+            <h3 class="font-bold text-slate-800 mb-4 border-l-4 border-teal-500 pl-3">問題分類</h3>
+            <ul class="space-y-2">
+              <!-- ✅ 全部 / 取消分類 -->
+              <li>
+                <a
+                  href="/qas<%= keyword ? `?q=${encodeURIComponent(keyword)}` : '' %>"
+                  class="flex justify-between items-center transition group
+                    <%= !currentCategory ? 'text-teal-700 font-bold' : 'text-slate-600 hover:text-teal-600' %>">
+                  <span>
+                    <i class="fas fa-angle-right text-xs mr-2
+                      <%= !currentCategory ? 'text-teal-500' : 'text-slate-300 group-hover:text-teal-500' %>"></i>
+                    全部問題
+                  </span>
+                  <span class="bg-slate-100 text-slate-500 text-xs px-2 py-0.5 rounded-full">
+                    <%= qas.length %>
+                  </span>
+                </a>
+              </li>
+          
+              <% categories.forEach(c => { %>
+                <li>
+                  <a
+                    href="/qas?category=<%= c.category %><%= keyword ? `&q=${encodeURIComponent(keyword)}` : '' %>"
+                    class="flex justify-between items-center transition group
+                      <%= currentCategory === c.category ? 'text-teal-700 font-bold' : 'text-slate-600 hover:text-teal-600' %>">
+                    <span>
+                      <i class="fas fa-angle-right text-xs mr-2
+                        <%= currentCategory === c.category ? 'text-teal-500' : 'text-slate-300 group-hover:text-teal-500' %>"></i>
+                      <%= c.category %>
+                    </span>
+                    <span class="bg-slate-100 text-slate-500 text-xs px-2 py-0.5 rounded-full"><%= c.count %></span>
+                  </a>
+                </li>
+              <% }) %>
+            </ul>
+        </div>
+    </aside>
+</div>

@@ -1,0 +1,44 @@
+# ===== Node =====
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ===== Environment =====
+.env
+.env.*
+!.env.example
+
+# ===== Database =====
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+
+# ===== Uploads（通常不要上傳）=====
+uploads/
+
+# ===== Logs =====
+logs/
+*.log
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== IDE =====
+.vscode/
+.idea/
+
+# ===== Build / temp =====
+dist/
+build/
+.tmp/
+.cache/
+
+# ===== Cloudflare / local =====
+.wrangler/
+.cloudflare/
+
+# ===== misc =====
+*.bak
+*.swp

@@ -1,0 +1,361 @@
+<style>
+  /* Quill 字級大小定義（醫療後台安全版） */
+  .ql-size-small {
+    font-size: 0.875rem; /* 14px */
+  }
+
+  .ql-size-large {
+    font-size: 1.25rem; /* 20px */
+  }
+
+  /* 預設大小（false）不需要定義 */
+</style>
+
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-bold"><%= isNew ? "新增成員" : "編輯成員" %></h1>
+    <p class="text-slate-600 mt-1">主角只能有一位（到列表按「設為主角」）。</p>
+  </div>
+  <a href="/admin/team" class="text-slate-700 hover:underline">← 回列表</a>
+</div>
+
+<% if (saved) { %>
+  <div class="mb-4 p-3 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">已儲存</div>
+<% } %>
+
+<% if (error) { %>
+  <div class="mb-4 p-3 rounded-lg bg-rose-50 text-rose-800 border border-rose-200"><%= error %></div>
+<% } %>
+
+<form method="POST" action="<%= isNew ? '/admin/team/new' : ('/admin/team/' + member.id) %>" enctype="multipart/form-data"
+      class="bg-white rounded-xl border p-5 space-y-5">
+
+  <div class="flex items-center gap-4">
+    <img src="<%= member.photo_path %>" class="w-16 h-16 rounded-full object-cover border" />
+    <div class="space-y-2">
+      <input type="file" name="photo" accept="image/*" />
+      <% if (!isNew) { %>
+        <label class="flex items-center gap-2 text-sm text-slate-700">
+          <input type="checkbox" name="delete_photo" value="1" />
+          刪除照片（回預設頭像）
+        </label>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div>
+      <label class="text-sm text-slate-700">姓名</label>
+      <input name="name" value="<%= member.name || '' %>" class="mt-1 w-full border rounded-lg p-2" required />
+    </div>
+
+    <div>
+      <label class="text-sm text-slate-700">職種（例如：醫師／護理師／藥師）</label>
+      <input name="job_type" value="<%= member.job_type || '' %>" class="mt-1 w-full border rounded-lg p-2" />
+    </div>
+
+    <div>
+      <label class="text-sm text-slate-700">職稱（選填，例如：院長／主治醫師／護理師長）</label>
+      <input name="job_title" value="<%= member.job_title || '' %>" class="mt-1 w-full border rounded-lg p-2" />
+      <!-- 相容舊欄位：不想手動填 role_title，就讓後端自動用 job_type/job_title 組合 -->
+      <input type="hidden" name="role_title" value="<%= member.role_title || '' %>" />
+    </div>
+
+    <div>
+      <label class="text-sm text-slate-700">副標（選填）</label>
+      <input name="subtitle" value="<%= member.subtitle || '' %>" class="mt-1 w-full border rounded-lg p-2" placeholder="請用逗號分隔，例如：家醫科專科, 糖尿病照護, 減重門診" />
+      <p class="text-xs text-slate-500 mt-1">
+        可輸入多個副標，請用逗號分隔，顯示順序依輸入順序。
+      </p>
+    </div>
+
+    <div>
+      <label class="text-sm text-slate-700">排序（小的在前）</label>
+      <input name="sort_order" type="number" value="<%= member.sort_order || 0 %>" class="mt-1 w-full border rounded-lg p-2" />
+    </div>
+  </div>
+
+  <div>
+    <label class="text-sm text-slate-700">引言（選填）</label>
+    <input name="quote" value="<%= member.quote || '' %>" class="mt-1 w-full border rounded-lg p-2" />
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div>
+      <label class="text-sm text-slate-700">Facebook（選填）</label>
+      <input name="fb_url" value="<%= member.fb_url || '' %>" class="mt-1 w-full border rounded-lg p-2" placeholder="https://facebook.com/..." />
+    </div>
+    <div>
+      <label class="text-sm text-slate-700">Instagram（選填）</label>
+      <input name="ig_url" value="<%= member.ig_url || '' %>" class="mt-1 w-full border rounded-lg p-2" placeholder="https://instagram.com/..." />
+    </div>
+    <div>
+      <label class="text-sm text-slate-700">Threads（選填）</label>
+      <input name="threads_url" value="<%= member.threads_url || '' %>" class="mt-1 w-full border rounded-lg p-2" placeholder="https://www.threads.net/..." />
+    </div>
+    <div>
+      <label class="text-sm text-slate-700">YouTube（選填）</label>
+      <input name="youtube_url" value="<%= member.youtube_url || '' %>" class="mt-1 w-full border rounded-lg p-2" placeholder="https://youtube.com/..." />
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div>
+      <label class="text-sm text-slate-700">介紹標題（可改成 護理師介紹/藥師介紹）</label>
+      <input name="intro_title" value="<%= member.intro_title || '醫師介紹' %>" class="mt-1 w-full border rounded-lg p-2" />
+    </div>
+
+    <div class="flex items-end gap-4">
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="is_active" value="1" <%= member.is_active ? "checked" : "" %> />
+        啟用
+      </label>
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="show_expertise" value="1" <%= member.show_expertise ? "checked" : "" %> />
+        顯示主治專長
+      </label>
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="show_career" value="1" <%= member.show_career ? "checked" : "" %> />
+        顯示學經歷
+      </label>
+    </div>
+  </div>
+
+  <!-- Quill editor -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css"
+    rel="stylesheet"
+  />
+
+  <div>
+    <label class="text-sm text-slate-700">
+      介紹內容
+    </label>
+
+    <!-- 可視化編輯器 -->
+    <div
+      id="intro-editor"
+      class="mt-1 bg-white border rounded-lg"
+      style="min-height: 200px;"
+    >
+      <%- member.intro_html || "" %>
+    </div>
+
+    <!-- 實際送出的欄位（名稱保持 intro_html） -->
+    <input type="hidden" name="intro_html" id="intro_html_input" />
+  </div>
+
+    <div class="pt-2">
+      <button class="px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800" type="submit">儲存</button>
+    </div>
+  </form>
+
+<% if (!isNew) { %>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+
+    <!-- 專長 -->
+    <div class="bg-white rounded-xl border p-5">
+      <h2 class="font-bold mb-3">主治專長（可單條隱藏）</h2>
+
+      <form method="POST" action="/admin/team/<%= member.id %>/expertise/add" class="grid grid-cols-1 gap-2 mb-4">
+        <input name="title" class="border rounded-lg p-2" placeholder="標題（必填）例如：一般內科疾病" required />
+        <input name="detail" class="border rounded-lg p-2" placeholder="內容（選填）例如：高血壓、糖尿病..." />
+        <div class="flex items-center gap-2">
+          <button class="px-3 py-2 rounded-lg bg-slate-900 text-white" type="submit">+ 新增</button>
+        </div>
+      </form>
+
+      <div class="space-y-2">
+        <% expertise.forEach(x => { %>
+          <div class="flex items-start justify-between border rounded-lg p-3">
+            <div>
+              <div class="font-medium"><%= x.title %> <% if (x.is_hidden) { %><span class="text-xs text-slate-500">(已隱藏)</span><% } %></div>
+              <div class="text-sm text-slate-600"><%= x.detail || "" %></div>
+            </div>
+            <div class="flex gap-2 items-center">
+              <form method="POST" action="/admin/team/<%= member.id %>/expertise/<%= x.id %>/move/up">
+                <button class="text-slate-700 hover:underline" type="submit">↑</button>
+              </form>
+              <form method="POST" action="/admin/team/<%= member.id %>/expertise/<%= x.id %>/move/down">
+                <button class="text-slate-700 hover:underline" type="submit">↓</button>
+              </form>
+              <form method="POST" action="/admin/team/<%= member.id %>/expertise/<%= x.id %>/toggle">
+                <button class="text-slate-700 hover:underline" type="submit"><%= x.is_hidden ? "顯示" : "隱藏" %></button>
+              </form>
+              <form method="POST" action="/admin/team/<%= member.id %>/expertise/<%= x.id %>/delete" onsubmit="return confirm('刪除這條？')">
+                <button class="text-rose-700 hover:underline" type="submit">刪除</button>
+              </form>
+              <details class="inline-block">
+                <summary class="text-slate-700 hover:underline cursor-pointer">編輯</summary>
+              
+                <form method="POST"
+                      action="/admin/team/<%= member.id %>/expertise/<%= x.id %>/update"
+                      class="mt-2 space-y-2 border rounded-lg p-3 bg-slate-50">
+                  <input name="title" class="border rounded-lg p-2 w-72"
+                         value="<%= x.title %>" required />
+                  <input name="detail" class="border rounded-lg p-2 w-72"
+                         value="<%= x.detail || '' %>" placeholder="內容（選填）" />
+                  <div class="flex gap-2">
+                    <button class="px-3 py-1.5 rounded-lg bg-slate-900 text-white" type="submit">儲存</button>
+                  </div>
+                </form>
+              </details>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+
+    <!-- 學經歷 -->
+    <div class="bg-white rounded-xl border p-5">
+      <h2 class="font-bold mb-3">學經歷（可單條隱藏）</h2>
+
+      <form method="POST" action="/admin/team/<%= member.id %>/career/add" class="grid grid-cols-1 gap-2 mb-4">
+        <input name="category" class="border rounded-lg p-2" placeholder="分類（選填）例如：現任/曾任/學歷/證照" />
+        <input name="text" class="border rounded-lg p-2" placeholder="內容（必填）" required />
+        <div class="flex items-center gap-2">
+          <button class="px-3 py-2 rounded-lg bg-slate-900 text-white" type="submit">+ 新增</button>
+        </div>
+      </form>
+
+      <div class="space-y-2">
+        <% careers.forEach(c => { %>
+          <div class="flex items-start justify-between border rounded-lg p-3">
+            <div>
+              <div class="font-medium">
+                <%= c.category ? (c.category + "：") : "" %><%= c.text %>
+                <% if (c.is_hidden) { %><span class="text-xs text-slate-500">(已隱藏)</span><% } %>
+              </div>
+            </div>
+            <div class="flex gap-2 items-center">
+              <form method="POST" action="/admin/team/<%= member.id %>/career/<%= c.id %>/move/up">
+                <button class="text-slate-700 hover:underline" type="submit">↑</button>
+              </form>
+              <form method="POST" action="/admin/team/<%= member.id %>/career/<%= c.id %>/move/down">
+                <button class="text-slate-700 hover:underline" type="submit">↓</button>
+              </form>
+              <form method="POST" action="/admin/team/<%= member.id %>/career/<%= c.id %>/toggle">
+                <button class="text-slate-700 hover:underline" type="submit"><%= c.is_hidden ? "顯示" : "隱藏" %></button>
+              </form>
+              <form method="POST" action="/admin/team/<%= member.id %>/career/<%= c.id %>/delete" onsubmit="return confirm('刪除這條？')">
+                <button class="text-rose-700 hover:underline" type="submit">刪除</button>
+              </form>
+              <details class="inline-block">
+                <summary class="text-slate-700 hover:underline cursor-pointer">編輯</summary>
+              
+                <form method="POST"
+                      action="/admin/team/<%= member.id %>/career/<%= c.id %>/update"
+                      class="mt-2 space-y-2 border rounded-lg p-3 bg-slate-50">
+                  <input name="category" class="border rounded-lg p-2 w-72"
+                         value="<%= c.category || '' %>" placeholder="分類（選填）" />
+                  <input name="text" class="border rounded-lg p-2 w-72"
+                         value="<%= c.text %>" required />
+                  <div class="flex gap-2">
+                    <button class="px-3 py-1.5 rounded-lg bg-slate-900 text-white" type="submit">儲存</button>
+                  </div>
+                </form>
+              </details>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 專欄 -->
+  <div class="bg-white rounded-xl border p-5 mt-6">
+    <h2 class="font-bold mb-3">專欄（從衛教專欄挑文章）</h2>
+
+    <form method="POST" action="/admin/team/<%= member.id %>"
+          class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4"
+          enctype="multipart/form-data">
+    
+      <!-- ✅ 關鍵修正：把其他 checkbox 的「目前值」一起送回去 -->
+      <input type="hidden" name="is_active" value="<%= member.is_active ? 1 : 0 %>">
+      <input type="hidden" name="show_expertise" value="<%= member.show_expertise ? 1 : 0 %>">
+      <input type="hidden" name="show_career" value="<%= member.show_career ? 1 : 0 %>">
+      <div>
+        <label class="text-sm text-slate-700">
+          專欄標題（可改成 醫師專欄/護理師專欄/藥師專欄）
+        </label>
+        <input name="column_title"
+               value="<%= member.column_title || '專欄' %>"
+               class="mt-1 w-full border rounded-lg p-2" />
+      </div>
+    
+      <div class="flex items-end">
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="show_column" value="1"
+                 <%= member.show_column ? "checked" : "" %> />
+          顯示專欄區塊
+        </label>
+      </div>
+    
+      <div class="flex items-end">
+        <button class="px-4 py-2 rounded-lg bg-slate-900 text-white"
+                type="submit">
+          儲存（只改專欄設定）
+        </button>
+      </div>
+    </form>
+
+    <form method="GET" action="/admin/team/<%= member.id %>/edit" class="flex items-center gap-2 mb-3">
+      <input name="q" value="<%= q || '' %>" class="border rounded-lg p-2 w-full" placeholder="搜尋衛教文章標題..." />
+      <button class="px-3 py-2 rounded-lg border" type="submit">搜尋</button>
+    </form>
+
+    <form method="POST" action="/admin/team/<%= member.id %>/columns/add" class="flex items-center gap-2 mb-4">
+      <select name="health_post_id" class="border rounded-lg p-2 w-full">
+        <% pickerPosts.forEach(p => { %>
+          <option value="<%= p.id %>"><%= p.title %></option>
+        <% }) %>
+      </select>
+      <input name="sort_order" type="number" class="border rounded-lg p-2 w-28" placeholder="排序" />
+      <button class="px-3 py-2 rounded-lg bg-slate-900 text-white" type="submit">+ 加入</button>
+    </form>
+
+    <div class="space-y-2">
+      <% columns.forEach(x => { %>
+        <div class="flex items-start justify-between border rounded-lg p-3">
+          <div>
+            <div class="font-medium"><%= x.post_title %> <% if (x.is_hidden) { %><span class="text-xs text-slate-500">(已隱藏)</span><% } %></div>
+          </div>
+          <div class="flex gap-2">
+            <form method="POST" action="/admin/team/<%= member.id %>/columns/<%= x.id %>/toggle">
+              <button class="text-slate-700 hover:underline" type="submit"><%= x.is_hidden ? "顯示" : "隱藏" %></button>
+            </form>
+            <form method="POST" action="/admin/team/<%= member.id %>/columns/<%= x.id %>/delete" onsubmit="return confirm('移除這篇？')">
+              <button class="text-rose-700 hover:underline" type="submit">移除</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+<% } %>
+
+<script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
+
+<script>
+  const quill = new Quill("#intro-editor", {
+    theme: "snow",
+    modules: {
+      toolbar: [
+        [{ size: ["small", false, "large"]}],
+        ["bold", "italic", "underline"],
+        [{ list: "ordered" }, { list: "bullet" }],
+        [{ align: [] }],
+        ["clean"]
+      ]
+    }
+  });
+
+  const form = document.querySelector("form");
+  const input = document.getElementById("intro_html_input");
+
+  form.addEventListener("submit", () => {
+    input.value = quill.root.innerHTML;
+  });
+</script>
+

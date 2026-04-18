@@ -1,0 +1,89 @@
+pljclinic/
+├─ app.js
+├─ package.json
+│
+├─ controllers/
+├─ middleware/
+│   └─ requireAdmin.js
+│
+├─ data/
+│   ├─ clinic.db
+│   ├─ db.js
+│   └─ init.sql                      (+ 已需包含 news_* tables 的建立語句)
+│
+├─ public/
+│   ├─ css/
+│   ├─ js/
+│   │   └─ admin-health-post.js       (= 繼續共用：health/news blocks 編輯器)
+│   ├─ images/
+│   │   ├─ line-qr.jpg
+│   │   ├─ logo.jpg
+│   │   ├─ README.txt
+│   │   ├─ health/
+│   │   │   ├─ ...（既有）
+│   │   │   └─ blocks/
+│   │   │       └─ ...（既有）
+│   │   └─ news/                      (+ news 封面圖存放資料夾)
+│   │       ├─ <postId>-<ts>.jpg
+│   │       └─ blocks/                (+ news blocks 圖片存放資料夾)
+│   │           └─ <postId>-<ts>.jpg
+│   └─ videos/
+│
+├─ routes/
+│   ├─ admin.routes.js                (* 已加入 /admin/news 以及 /admin/news-categories 等 CRUD)
+│   └─ web.routes.js
+│
+├─ uploads/
+│
+└─ views/
+    ├─ admin/
+    │   ├─ clinic-time.ejs
+    │   ├─ clinic-time-announcement.ejs
+    │   ├─ clinic-time-items.ejs
+    │   ├─ clinic-page.ejs
+    │   ├─ dashboard.ejs
+    │   ├─ health-categories.ejs
+    │   ├─ health-post-form.ejs
+    │   ├─ health-posts.ejs
+    │   ├─ info.ejs
+    │   ├─ login.ejs
+    │   ├─ qas-form.ejs
+    │   ├─ qas.ejs
+    │   ├─ team-form.ejs
+    │   ├─ team-list.ejs
+    │   ├─ services.ejs
+    │   ├─ service-items.ejs
+    │   ├─ service-form.ejs
+    │   ├─ slides.ejs
+    │   ├─ slide-form.ejs
+    │   ├─ news-posts.ejs             (+ 最新消息列表後台)
+    │   ├─ news-post-form.ejs         (+ 最新消息新增/編輯後台，含 blocks)
+    │   └─ news-categories.ejs        (+ 最新消息分類管理後台：顏色下拉選)
+    │
+    ├─ layouts/
+    │   ├─ admin-layout.ejs           (* sidebar 已加「最新消息 → 分類管理」入口)
+    │   └─ layout.ejs
+    │
+    ├─ pages/
+    │   ├─ clinic.ejs
+    │   ├─ clinic_time.ejs
+    │   ├─ consult.ejs
+    │   ├─ health_info.ejs
+    │   ├─ health_post.ejs
+    │   ├─ index.ejs
+    │   ├─ news.ejs                   (= 既有前台 news)
+    │   ├─ news_post.ejs
+    │   ├─ qas.ejs
+    │   ├─ services.ejs
+    │   ├─ service-detail.ejs
+    │   ├─ 404.ejs
+    │   └─ team.ejs
+    │
+    ├─ partials/
+    │
+    └─ qas/
+        ├─ _card.ejs
+        ├─ list.ejs
+        ├─ notice.ejs
+        ├─ pricing.ejs
+        └─ simple.ejs
