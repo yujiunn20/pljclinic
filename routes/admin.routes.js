@@ -326,6 +326,14 @@ function safeUnlink(absPath) {
   try { fs.unlinkSync(absPath); } catch (_) {}
 }
 
+function resolveClinicTimeAnnouncementImagePath(imagePath) {
+  const publicRoot = path.resolve(process.cwd(), "public");
+  const imageRoot = path.resolve(publicRoot, "images", "clinic-time-announcements");
+  const rel = String(imagePath || "").replace(/^\/+/, "");
+  const abs = path.resolve(publicRoot, rel);
+  return abs.startsWith(imageRoot + path.sep) ? abs : null;
+}
+
 function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
 }
@@ -2155,20 +2163,28 @@ router.post("/clinic-time/announcement/images/:id/delete", async (req, res, next
 
     const row = await dbGet(
       db,
-      `SELECT i.*, a.id AS announcement_id
+      `SELECT i.*, a.id AS announcement_id, a.week_id
        FROM clinic_week_announcement_images i
        JOIN clinic_week_announcements a ON a.id=i.announcement_id
        WHERE i.id=?`,
       [imgId]
     );
-    if (row?.image_path) {
-      const abs = path.join(process.cwd(), "public", row.image_path.replace(/^\/+/, ""));
-      safeUnlink(abs);
-    }
 
     await dbRun(db, `DELETE FROM clinic_week_announcement_images WHERE id=?`, [imgId]);
 
-    res.redirect(`/admin/clinic-time/announcement?week_id=${weekId}&saved=1`);
+    if (row?.image_path) {
+      const remaining = await dbGet(
+        db,
+        `SELECT COUNT(*) AS cnt FROM clinic_week_announcement_images WHERE image_path=?`,
+        [row.image_path]
+      );
+      const abs = resolveClinicTimeAnnouncementImagePath(row.image_path);
+      if (abs && Number(remaining?.cnt || 0) === 0) {
+        safeUnlink(abs);
+      }
+    }
+
+    res.redirect(`/admin/clinic-time/announcement?week_id=${weekId || row?.week_id || ""}&saved=1`);
   } catch (err) {
     next(err);
   }
@@ -3955,5 +3971,4 @@ router.get("/analytics", async (req, res) => {
 });
 
 export default router;
-
 
