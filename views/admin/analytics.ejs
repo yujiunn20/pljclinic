@@ -1,28 +1,28 @@
 <h1 class="text-xl font-bold mb-6">瀏覽統計</h1>
 
-<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
-  <div class="bg-white p-4 rounded shadow">
+<div class="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4 mb-6 md:mb-8">
+  <div class="bg-white p-4 rounded shadow min-w-0">
     <div class="text-sm text-slate-500">首頁總瀏覽</div>
     <div class="text-2xl font-bold"><%= homeTotal %></div>
   </div>
 
-  <div class="bg-white p-4 rounded shadow">
+  <div class="bg-white p-4 rounded shadow min-w-0">
     <div class="text-sm text-slate-500">首頁最近 7 天</div>
     <div class="text-2xl font-bold"><%= homeLast7 %></div>
   </div>
 
-  <div class="bg-white p-4 rounded shadow">
+  <div class="bg-white p-4 rounded shadow min-w-0">
     <div class="text-sm text-slate-500">今日總瀏覽</div>
     <div class="text-2xl font-bold"><%= todayTotal %></div>
   </div>
 
-  <div class="bg-white p-4 rounded shadow">
+  <div class="bg-white p-4 rounded shadow min-w-0">
     <div class="text-sm text-slate-500">最近 7 天總瀏覽</div>
     <div class="text-2xl font-bold"><%= allLast7 %></div>
   </div>
 </div>
 
-<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 md:mb-8">
   <div class="bg-white p-4 rounded shadow">
     <div class="text-sm text-slate-500">外部衛教點擊總數</div>
     <div class="text-2xl font-bold"><%= externalHealthTotal %></div>
@@ -35,9 +35,9 @@
     <div class="text-slate-400">目前沒有資料</div>
   <% } else { %>
     <% dailyViews.forEach(d => { %>
-      <div class="flex justify-between border-b py-2">
+      <div class="flex justify-between border-b py-2 gap-3">
         <span><%= d.view_date %></span>
-        <span><%= d.views %></span>
+        <span class="shrink-0 font-medium"><%= d.views %></span>
       </div>
     <% }) %>
   <% } %>
@@ -50,8 +50,8 @@
   <% } else { %>
     <% topNews.forEach(p => { %>
       <div class="flex justify-between border-b py-2 gap-4">
-        <span><%= p.title || p.slug %></span>
-        <span><%= p.views %></span>
+        <span class="min-w-0 break-words"><%= p.title || p.slug %></span>
+        <span class="shrink-0 font-medium"><%= p.views %></span>
       </div>
     <% }) %>
   <% } %>
@@ -64,8 +64,8 @@
   <% } else { %>
     <% topHealth.forEach(p => { %>
       <div class="flex justify-between border-b py-2 gap-4">
-        <span><%= p.title || p.slug %></span>
-        <span><%= p.views %></span>
+        <span class="min-w-0 break-words"><%= p.title || p.slug %></span>
+        <span class="shrink-0 font-medium"><%= p.views %></span>
       </div>
     <% }) %>
   <% } %>
@@ -78,8 +78,8 @@
   <% } else { %>
     <% topExternalHealth.forEach(p => { %>
       <div class="flex justify-between border-b py-2 gap-4">
-        <span><%= p.title || p.slug %></span>
-        <span><%= p.views %></span>
+        <span class="min-w-0 break-words"><%= p.title || p.slug %></span>
+        <span class="shrink-0 font-medium"><%= p.views %></span>
       </div>
     <% }) %>
   <% } %>

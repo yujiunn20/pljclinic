@@ -183,7 +183,8 @@ router.post("/info",
       },
       allowedStyles: {
         "*": {
-          color: [/^#(0-9a-fA-F){3,8}$/, /^rgb\(/, /^rgba\(/],
+          color: [/^#[0-9a-fA-F]{3,8}$/, /^rgb\(/, /^rgba\(/],
+          "background-color": [/^#[0-9a-fA-F]{3,8}$/, /^rgb\(/, /^rgba\(/],
           "font-size": [/^\d+(px|em|rem|%)$/],
           "font-weight": [/^\d+$/, /^bold$/],
           "text-align": [/^left$|^right$|^center$|^justify$/]
@@ -244,6 +245,69 @@ router.post("/info",
 // =====================================================
 
 // ===== helpers（news 專用，不共用 health）=====
+function sanitizeContentBlockHtml(html) {
+  const quillClasses = [
+    "ql-size-small",
+    "ql-size-large",
+    "ql-size-huge",
+    "ql-font-serif",
+    "ql-font-monospace",
+    "ql-align-center",
+    "ql-align-right",
+    "ql-align-justify",
+  ];
+
+  return sanitizeHtml(html || "", {
+    allowedTags: [
+      "p", "br", "strong", "b", "em", "i", "u", "s",
+      "h1", "h2", "h3", "blockquote",
+      "ul", "ol", "li",
+      "a", "span", "div",
+    ],
+    allowedAttributes: {
+      a: ["href", "target", "rel"],
+      span: ["class", "style"],
+      div: ["class", "style"],
+      p: ["class", "style"],
+      h1: ["class", "style"],
+      h2: ["class", "style"],
+      h3: ["class", "style"],
+      li: ["class", "style"],
+      strong: ["style"],
+      b: ["style"],
+      em: ["style"],
+      i: ["style"],
+      u: ["style"],
+      s: ["style"],
+    },
+    allowedClasses: {
+      "*": quillClasses,
+    },
+    allowedStyles: {
+      "*": {
+        color: [/^#[0-9a-fA-F]{3,8}$/, /^rgb\(/, /^rgba\(/, /^[a-zA-Z]+$/],
+        "background-color": [/^#[0-9a-fA-F]{3,8}$/, /^rgb\(/, /^rgba\(/, /^[a-zA-Z]+$/],
+        "font-family": [/^[a-zA-Z0-9\s"',-]+$/],
+        "font-size": [/^\d+(\.\d+)?(px|em|rem|%)$/],
+        "font-weight": [/^\d+$/, /^bold$/],
+        "text-align": [/^left$|^right$|^center$|^justify$/],
+      },
+    },
+    allowedSchemes: ["http", "https", "mailto", "tel"],
+    allowProtocolRelative: false,
+    transformTags: {
+      a: (tagName, attribs) => ({
+        tagName,
+        attribs: {
+          ...attribs,
+          target: attribs.target || "_blank",
+          rel: "noopener noreferrer",
+        },
+      }),
+    },
+  });
+}
+
 async function ensureUniqueNewsSlug(db, baseSlug, excludeId = null) {
   let slug = baseSlug;
   let i = 2;
@@ -648,39 +712,7 @@ router.post("/news/:id/blocks", upload.single("image"), async (req, res) => {
 
   if (block_type === "text") {
     const html = String(req.body.html ?? "");
-    const clean = sanitizeHtml(html, {
-      allowedTags: [
-        "p","br","strong","b","em","i","u","s",
-        "h1","h2","h3","ul","ol","li","blockquote",
-        "a","span","div"
-      ],
-      allowedAttributes: {
-        a: ["href", "target", "rel"],
-        span: ["class", "style"],
-        div: ["class", "style"],
-        p: ["class", "style"],
-        h1: ["class", "style"],
-        h2: ["class", "style"],
-        h3: ["class", "style"],
-        "*": ["class"]
-      },
-      allowedClasses: {
-        span: ["ql-size-small", "ql-size-large", "ql-size-huge"],
-        p: ["ql-size-small", "ql-size-large", "ql-size-huge"],
-        div: ["ql-size-small", "ql-size-large", "ql-size-huge"],
-        h1: ["ql-size-small", "ql-size-large", "ql-size-huge"],
-        h2: ["ql-size-small", "ql-size-large", "ql-size-huge"],
-        h3: ["ql-size-small", "ql-size-large", "ql-size-huge"]
-      },
-      allowedStyles: {
-        "*": {
-          color: [/^#(0-9a-fA-F){3,8}$/, /^rgb\(/, /^rgba\(/],
-          "font-size": [/^\d+(px|em|rem|%)$/],
-          "font-weight": [/^\d+$/, /^bold$/],
-          "text-align": [/^left$|^right$|^center$|^justify$/]
-        }
-      }
-    });
+    const clean = sanitizeContentBlockHtml(html);
     data = { html: clean };
   } else if (block_type === "image") {
     const caption = (req.body.caption ?? "").trim();
@@ -1390,29 +1422,7 @@ router.post("/health-info/:id/blocks", upload.single("image"), async (req, res) 
   if (block_type === "text") {
     // 後端白名單清洗，避免 XSS
     const html = String(req.body.html ?? "");
-    const clean = sanitizeHtml(html, {
-      allowedTags: [
-        "p","br","strong","b","em","i","u","s",
-        "h1","h2","h3","blockquote",
-        "ul","ol","li",
-        "a","span","div"
-      ],
-      allowedAttributes: {
-        a: ["href","target","rel"],
-        span: ["style"],
-        div: ["style"],
-        p: ["style"],
-        h1: ["style"], h2: ["style"], h3: ["style"]
-      },
-      allowedStyles: {
-        "*": {
-          color: [/^#(0-9a-fA-F){3,8}$/,/^rgb\(/,/^rgba\(/],
-          "font-size": [/^\d+(px|em|rem|%)$/],
-          "font-weight": [/^\d+$/,/^bold$/],
-          "text-align": [/^left$|^right$|^center$|^justify$/]
-        }
-      }
-    });
+    const clean = sanitizeContentBlockHtml(html);
     data = { html: clean };
     } else if (block_type === "image") {
       const caption = (req.body.caption ?? "").trim();
@@ -3971,4 +3981,3 @@ router.get("/analytics", async (req, res) => {
 });
 
 export default router;
-

@@ -18,6 +18,34 @@
     placeholder: "輸入文字內容…",
   });
 
+  function bakeQuillFormats(root) {
+    root.querySelectorAll('[class*="ql-color-"], [class*="ql-bg-"], [class*="ql-size-"], [class*="ql-align-"], [class*="ql-font-"]').forEach((el) => {
+      const cs = window.getComputedStyle(el);
+
+      if ([...el.classList].some((c) => c.startsWith("ql-color-")) && cs.color) {
+        el.style.color = cs.color;
+      }
+      if ([...el.classList].some((c) => c.startsWith("ql-bg-")) && cs.backgroundColor && cs.backgroundColor !== "rgba(0, 0, 0, 0)") {
+        el.style.backgroundColor = cs.backgroundColor;
+      }
+      if ([...el.classList].some((c) => c.startsWith("ql-size-")) && cs.fontSize) {
+        el.style.fontSize = cs.fontSize;
+      }
+      if ([...el.classList].some((c) => c.startsWith("ql-align-")) && cs.textAlign) {
+        el.style.textAlign = cs.textAlign;
+      }
+      if ([...el.classList].some((c) => c.startsWith("ql-font-")) && cs.fontFamily) {
+        el.style.fontFamily = cs.fontFamily;
+      }
+
+      el.className = [...el.classList]
+        .filter((c) => !c.startsWith("ql-color-") && !c.startsWith("ql-bg-"))
+        .join(" ");
+
+      if (!el.className.trim()) el.removeAttribute("class");
+    });
+  }
+
   const form = editorEl.closest("form");
   const hiddenHtml = document.getElementById("text-block-html");
   const hiddenId = document.getElementById("text-block-id");
@@ -26,6 +54,7 @@
 
   if (form && hiddenHtml) {
     form.addEventListener("submit", () => {
+      bakeQuillFormats(quill.root);
       hiddenHtml.value = quill.root.innerHTML;
     });
   }
