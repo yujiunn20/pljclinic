@@ -9,13 +9,24 @@ yarn-error.log*
 .env.*
 !.env.example
 
-# ===== Database =====
+# ===== Database (local clinic data and SQLite sidecars) =====
 data/*.db
+data/*.db-*
 data/*.sqlite
+data/*.sqlite-*
 data/*.sqlite3
+data/*.sqlite3-*
 
-# ===== Uploads（通常不要上傳）=====
-uploads/
+# ===== Clinic media (runtime data; back up before pulling this change) =====
+# Admin uploads can overwrite logo, QR, hero and clinic block images.
+# Restore production media from the clinic backup after a fresh clone.
+/public/images/**
+!/public/images/README.txt
+!/public/images/team/
+!/public/images/team/default-avatar.svg
+/public/videos/
+/public/uploads/
+/uploads/
 
 # ===== Logs =====
 logs/
