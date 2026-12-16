@@ -1008,10 +1008,17 @@ async function migrateClinicPageBlocks() {
       hero_subtitle TEXT,
       hero_image_path TEXT,
       hero_image_alt TEXT,
+      hero_height TEXT DEFAULT 'medium',
       created_at TEXT DEFAULT (datetime('now')),
       updated_at TEXT DEFAULT (datetime('now'))
     )
   `);
+
+  // Upgrade existing databases before any statement references hero_height.
+  const cpsCols = await db.all(`PRAGMA table_info(clinic_page_settings)`);
+  if (!cpsCols.some(r => r.name === "hero_height")) {
+    await db.exec(`ALTER TABLE clinic_page_settings ADD COLUMN hero_height TEXT DEFAULT 'medium'`);
+  }
 
   // Blocks (content blocks + a core_values block that contains multiple items)
   await dbRun(db, `
@@ -1061,7 +1068,7 @@ async function migrateClinicPageBlocks() {
     // Hero seed (page settings)
     await db.run(
       `INSERT OR IGNORE INTO clinic_page_settings(id, hero_title, hero_subtitle, hero_image_path, hero_image_alt, hero_height, created_at, updated_at)
-       VALUES(1, ?, ?, ?, ?, medium('medium'), datetime('now'), datetime('now'))`,
+       VALUES(1, ?, ?, ?, ?, 'medium', datetime('now'), datetime('now'))`,
       [
         '培力佳診所',
         '打造「家」與「力量」結合的友善空間與專業服務',
@@ -1125,27 +1132,19 @@ async function migrateClinicPageBlocks() {
       );
     }
 
-    // ✅ add column: hero_height (migration-safe)
-    const cpsCols = await db.all(`PRAGMA table_info(clinic_page_settings)`);
-    const cpsNames = (cpsCols || []).map(r => r.name);
-
-    if (!cpsNames.includes("hero_height")) {
-      await db.exec(`ALTER TABLE clinic_page_settings ADD COLUMN hero_height TEXT`);
-    
-      // backfill default
-      await db.run(`
-        UPDATE clinic_page_settings
-        SET hero_height = 'medium'
-        WHERE id = 1 AND hero_height IS NULL
-      `);
-    }
-
   }
 
   // Ensure singleton settings row exists
   await dbRun(db, `
-    INSERT OR IGNORE INTO clinic_page_settings(id, created_at, updated_at)
-    VALUES(1, datetime('now'), datetime('now'))
+    INSERT OR IGNORE INTO clinic_page_settings(id, hero_height, created_at, updated_at)
+    VALUES(1, 'medium', datetime('now'), datetime('now'))
+  `);
+
+  // Preserve existing custom values; only repair missing values.
+  await db.run(`
+    UPDATE clinic_page_settings
+    SET hero_height = 'medium'
+    WHERE id = 1 AND hero_height IS NULL
   `);
 }
 
