@@ -39,10 +39,10 @@ router.post("/login", (req, res) => {
   const expectedUser = process.env.CLINIC_ADMIN_USERNAME || "admin";
   const expectedPassword = process.env.CLINIC_ADMIN_PASSWORD;
   const equal = (a,b) => timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
-  if (!expectedPassword || expectedPassword.length < 12) {
+  if (!expectedPassword) {
     return res.status(503).render("admin/login", {
       layout: "layouts/admin-layout", title: "後台登入", active: "login",
-      error: "請先在主機設定至少 12 字元的 CLINIC_ADMIN_PASSWORD，再重新啟動。"
+      error: "請先在主機設定 CLINIC_ADMIN_PASSWORD，再重新啟動。"
     });
   }
   if (typeof username === "string" && typeof password === "string" && equal(username,expectedUser) && equal(password,expectedPassword)) {
