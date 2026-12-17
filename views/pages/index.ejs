@@ -132,6 +132,16 @@
   </div>
 </section>
 
+<% if (typeof featuredOnlineServices !== "undefined" && featuredOnlineServices.length) { %>
+<section class="py-12 md:py-16 bg-primary-light">
+  <div class="container mx-auto px-6">
+    <h2 class="text-2xl md:text-3xl font-bold text-slate-900 mb-6 text-center">線上服務</h2>
+    <%- include("../partials/online-service-cards", { onlineServices: featuredOnlineServices }) %>
+    <div class="text-center mt-5"><a class="font-semibold text-primary-dark underline" href="/online-services">查看所有線上服務</a></div>
+  </div>
+</section>
+<% } %>
+
 <section class="py-16 md:py-24 bg-white">
   <div class="container mx-auto px-6">
 
@@ -146,6 +156,7 @@
         { key:'health-info',  href:'/health-info',  icon:'fa-notes-medical',   title:'衛教專欄', desc:'健康新知與文章列表' },
         { key:'qas',          href:'/qas',          icon:'fa-circle-question', title:'常見Q&A',  desc:'掛號、收費、流程、注意事項' },
         { key:'clinic',       href:'/clinic',       icon:'fa-circle-info',     title:'關於我們', desc:'理念、環境、交通資訊' },
+        { key:'online-services', href:'/online-services', icon:'fa-link', title:'線上服務', desc:'減重個案登入、疫苗預約等線上服務' },
       ];
 
       // 2) 後台：desc / is_featured (可編輯)

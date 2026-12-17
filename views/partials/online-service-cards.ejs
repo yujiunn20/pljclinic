@@ -1,0 +1,16 @@
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+  <% onlineServices.forEach(service => { %>
+    <article class="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 flex flex-col">
+      <div class="w-14 h-14 rounded-2xl bg-primary-light text-primary-dark flex items-center justify-center mb-4">
+        <i class="fa-solid <%= service.icon_class %> text-2xl" aria-hidden="true"></i>
+      </div>
+      <h3 class="text-xl font-bold text-slate-900 break-words"><%= service.title %></h3>
+      <p class="text-slate-600 leading-relaxed whitespace-pre-line break-words mt-2 mb-5"><%= service.description %></p>
+      <a href="<%= service.url %>" <% if (service.open_new_tab) { %>target="_blank" rel="noopener noreferrer"<% } %>
+         class="mt-auto block text-center rounded-xl bg-primary-dark hover:opacity-90 text-white font-semibold px-4 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+        <%= service.button_text %> <i class="fa-solid <%= service.open_new_tab ? 'fa-arrow-up-right-from-square' : 'fa-arrow-right' %> ml-1" aria-hidden="true"></i>
+        <% if (service.open_new_tab) { %><span class="sr-only">（另開分頁）</span><% } %>
+      </a>
+    </article>
+  <% }) %>
+</div>

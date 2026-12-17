@@ -1,3 +1,5 @@
+import { renderOnlineServices } from "./onlineServices.routes.js";
+import { listOnlineServices } from "../data/onlineServices.js";
 import { Router } from "express";
 import {
   getDb,
@@ -50,6 +52,8 @@ async function dbAll(db, sql, params = []) {
   return await db.all(sql, params);
 }
 
+
+router.get("/online-services", renderOnlineServices);
 
 router.get("/", async (req, res, next) => {
   try {
@@ -136,6 +140,7 @@ router.get("/", async (req, res, next) => {
       homeEmpowerSettings,
       homeEmpowerCards,
       homeLinks,
+      featuredOnlineServices: await listOnlineServices({ publicOnly: true, featuredOnly: true }),
     });
   } catch (err) {
     next(err);

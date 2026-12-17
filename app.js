@@ -7,6 +7,8 @@ import webRoutes from "./routes/web.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import { getClinicInfo, getDb, migrateTeamSchema } from "./data/db.js";
 import liveProgressRouter from "./routes/liveProgress.js";
+import { migrateOnlineServices } from "./data/onlineServices.js";
+import { randomBytes } from "node:crypto";
 
 const app = express();
 app.set("trust proxy", true);
@@ -35,10 +37,11 @@ app.use(express.json());
 /** ---------- Session ---------- */
 app.use(
   session({
-    secret: "pljclinic-secret",
+    secret: process.env.CLINIC_SESSION_SECRET || randomBytes(32).toString("hex"),
+    name: "pljclinic.sid",
     resave: false,
     saveUninitialized: false,
-    cookie: { httpOnly: true }
+    cookie: { httpOnly: true, sameSite: "lax", secure: "auto" }
   })
 );
 
@@ -811,24 +814,9 @@ async function migrateHeroSlides() {
 /** ---------- Routes ---------- */
 app.use("/", webRoutes);
 function getClientIp(req) {
-  const xff = req.headers["x-forwarded-for"];
-  if (xff) {
-    const first = String(xff).split(",")[0].trim();
-    if (first) return first;
-  }
-
-  let ip =
-    req.ip ||
-    req.socket?.remoteAddress ||
-    req.connection?.remoteAddress ||
-    "";
-
-  // 處理 IPv4-mapped IPv6，例如 ::ffff:192.168.1.10
+  let ip = req.socket?.remoteAddress || "";
   if (ip.startsWith("::ffff:")) ip = ip.slice(7);
-
-  // localhost IPv6
   if (ip === "::1") ip = "127.0.0.1";
-
   return ip;
 }
 
@@ -868,7 +856,9 @@ function isTailscaleIp(ip) {
 function adminNetworkOnly(req, res, next) {
   const ip = getClientIp(req);
 
-  if (isPrivateIp(ip) || isTailscaleIp(ip)) {
+  // Do not trust forwarded client addresses for this direct LAN/Tailscale-only admin.
+  const proxied = ["x-forwarded-for", "x-forwarded-host", "x-forwarded-proto", "forwarded", "cf-connecting-ip", "cf-ray"].some(key => req.headers[key] !== undefined);
+  if (!proxied && (isPrivateIp(ip) || isTailscaleIp(ip) || /^fd7a:115c:a1e0:/i.test(ip))) {
     return next();
   }
 
@@ -895,7 +885,8 @@ app.use((req, res) => {
 async function bootstrap() {
   console.log("[BOOT] start");
 
-  await getDb();
+  const db = await getDb();
+  await migrateOnlineServices(db);
   console.log("[BOOT] db ready");
 
   await migrateClinicInfoBusinessHours();

@@ -82,13 +82,13 @@
         <%= clinicName %>
       </a>
 
-      <button id="mobile-menu-btn" class="md:hidden text-gray-600 hover:text-primary focus:outline-none" aria-label="開啟選單">
+      <button id="mobile-menu-btn" class="lg:hidden text-gray-600 hover:text-primary focus:outline-none" aria-label="開啟選單">
         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
         </svg>
       </button>
 
-      <div class="hidden md:flex space-x-6 items-center">
+      <div class="hidden lg:flex flex-wrap gap-4 items-center">
         <a href="/clinic" class="<%= active==='clinic' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %> transition duration-300 font-medium">關於我們</a>
         <a href="/team" class="<%= active==='team' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %> transition duration-300 font-medium">醫療團隊</a>
         <a href="/services" class="<%= active==='services' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %> transition duration-300 font-medium">診療項目</a>
@@ -96,11 +96,12 @@
         <a href="/health-info" class="<%= active==='health' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %> transition duration-300 font-medium">衛教專欄</a>
         <a href="/qas" class="<%= active==='qas' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %> transition duration-300 font-medium">常見Q&A</a>
         <a href="/clinic-time" class="<%= active==='clinic_time' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %> transition duration-300 font-medium">門診時間</a>
+        <a href="/online-services" class="<%= active==='online-services' ? 'text-primary-dark font-bold' : 'text-gray-600 hover:text-primary-dark' %> font-medium">線上服務</a>
         <a href="/consult" class="bg-primary text-white px-4 py-2 rounded-full hover:bg-primary-dark transition duration-300 font-medium">預約諮詢</a>
       </div>
     </nav>
 
-    <div id="mobile-menu" class="hidden md:hidden bg-white border-t p-4 space-y-2">
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t p-4 space-y-2">
       <a href="/clinic" class="block <%= active==='clinic' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %>">關於我們</a>
       <a href="/team" class="block <%= active==='team' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %>">醫療團隊</a>
       <a href="/services" class="block <%= active==='services' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %>">診療項目</a>
@@ -108,6 +109,7 @@
       <a href="/health-info" class="block <%= active==='health' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %>">衛教專欄</a>
       <a href="/qas" class="block <%= active==='qas' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %>">常見Q&A</a>
       <a href="/clinic-time" class="block <%= active==='clinic_time' ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' %>">門診時間</a>
+      <a href="/online-services" class="block <%= active==='online-services' ? 'text-primary-dark font-bold' : 'text-gray-600 hover:text-primary-dark' %>">線上服務</a>
       <a href="/consult" class="block text-primary font-bold">預約諮詢</a>
     </div>
   </header>

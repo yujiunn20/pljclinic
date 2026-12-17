@@ -107,7 +107,8 @@ async function initSchema(db) {
     ('news',         '', 'icon', 'fa-bullhorn',        NULL, 0, 5, 1, datetime('now'), datetime('now')),
     ('health-info',  '', 'icon', 'fa-notes-medical',   NULL, 0, 6, 1, datetime('now'), datetime('now')),
     ('qas',          '', 'icon', 'fa-circle-question', NULL, 0, 7, 1, datetime('now'), datetime('now')),
-    ('clinic',       '', 'icon', 'fa-circle-info',     NULL, 0, 8, 1, datetime('now'), datetime('now'));
+    ('clinic',       '', 'icon', 'fa-circle-info',     NULL, 0, 8, 1, datetime('now'), datetime('now')),
+    ('online-services', '', 'icon', 'fa-link', NULL, 0, 9, 1, datetime('now'), datetime('now'));
   `);
 
   // --- Home Empower Section ---

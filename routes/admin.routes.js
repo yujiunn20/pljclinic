@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { createHash, timingSafeEqual } from "node:crypto";
+import { onlineServicesAdmin } from "./onlineServices.routes.js";
 import path from "path";
 import fs from "fs";
 import multer from "multer";
@@ -34,9 +36,21 @@ router.get("/login", (req, res) =>
 router.post("/login", (req, res) => {
   const { username, password } = req.body;
 
-  if (username === "admin" && password === "1234") {
-    req.session.isAdmin = true;
-    return res.redirect("/admin");
+  const expectedUser = process.env.CLINIC_ADMIN_USERNAME || "admin";
+  const expectedPassword = process.env.CLINIC_ADMIN_PASSWORD;
+  const equal = (a,b) => timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
+  if (!expectedPassword || expectedPassword.length < 12) {
+    return res.status(503).render("admin/login", {
+      layout: "layouts/admin-layout", title: "後台登入", active: "login",
+      error: "請先在主機設定至少 12 字元的 CLINIC_ADMIN_PASSWORD，再重新啟動。"
+    });
+  }
+  if (typeof username === "string" && typeof password === "string" && equal(username,expectedUser) && equal(password,expectedPassword)) {
+    return req.session.regenerate(err => {
+      if (err) return res.status(500).send("登入失敗，請再試一次。");
+      req.session.isAdmin = true;
+      req.session.save(err => err ? res.status(500).send("登入失敗，請再試一次。") : res.redirect("/admin"));
+    });
   }
 
   return res.render("admin/login", {
@@ -55,6 +69,7 @@ router.get("/logout", (req, res) => {
 
 // login / logout 之後，其他全部都要登入
 router.use(requireAdmin);
+router.use("/online-services", onlineServicesAdmin);
 
 router.get("/", async (req, res) => {
   const homeLinks = await listHomeQuickLinks();
@@ -83,7 +98,7 @@ router.get("/", async (req, res) => {
 });
 
 router.post("/home-links", async (req, res) => {
-  const keys = ["services", "clinic-time", "consult", "team", "news", "health-info", "qas", "clinic",];
+  const keys = ["services", "clinic-time", "consult", "team", "news", "health-info", "qas", "clinic", "online-services",];
 
   const items = keys.map((key, idx) => ({
     key,

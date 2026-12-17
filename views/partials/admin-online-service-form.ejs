@@ -1,0 +1,31 @@
+<form method="post" action="<%= action %>" class="mt-4 space-y-4">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <label class="block text-sm">服務名稱
+      <input name="title" required maxlength="80" value="<%= item.title %>" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+    </label>
+    <label class="block text-sm">按鈕文字
+      <input name="button_text" maxlength="30" value="<%= item.button_text %>" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+    </label>
+    <label class="block text-sm md:col-span-2">連結網址
+      <input name="url" maxlength="2048" value="<%= item.url %>" placeholder="https://... 或 /站內路徑" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+    </label>
+    <label class="block text-sm md:col-span-2">服務簡介
+      <textarea name="description" maxlength="500" rows="3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"><%= item.description %></textarea>
+    </label>
+    <label class="block text-sm">圖示
+      <select name="icon_class" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+        <% icons.forEach(([key,label]) => { %><option value="<%= key %>" <%= item.icon_class === key ? 'selected' : '' %>><%= label %></option><% }) %>
+      </select>
+    </label>
+    <label class="block text-sm">顯示順序
+      <input type="number" name="sort_order" min="0" max="9999" step="1" value="<%= item.sort_order %>" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+    </label>
+  </div>
+  <div class="flex flex-wrap gap-4 text-sm">
+    <label><input type="checkbox" name="is_active" value="1" <%= item.is_active ? 'checked' : '' %>> 上架顯示</label>
+    <label><input type="checkbox" name="is_featured" value="1" <%= item.is_featured ? 'checked' : '' %>> 首頁推薦</label>
+    <label><input type="checkbox" name="open_new_tab" value="1" <%= item.open_new_tab ? 'checked' : '' %>> 開啟新分頁</label>
+  </div>
+  <button type="submit" class="rounded-xl px-4 py-2 bg-teal-700 text-white font-medium">儲存服務</button>
+</form>

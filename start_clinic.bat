@@ -2,5 +2,9 @@
 cd /d %~dp0
 set NODE_ENV=production
 set PORT=3000
-node app.js
+if exist .env (
+  node --env-file=.env app.js
+) else (
+  node app.js
+)
 pause
