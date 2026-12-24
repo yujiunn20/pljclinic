@@ -48,7 +48,6 @@
             <div class="flex items-center gap-1.5 px-3 py-1 bg-primary-light text-primary-dark rounded-full font-medium">
                 <span class="w-2 h-2 rounded-full bg-primary"></span> 其他正常看診
             </div>
-            <div class="flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-800 rounded-full"><span class="w-2 h-2 rounded-full bg-amber-500"></span> 特殊門診</div>
             <div class="flex items-center gap-1.5 px-3 py-1 bg-gray-100 text-gray-500 rounded-full">
                 <span class="w-2 h-2 rounded-full bg-gray-400"></span> 休診/未開診
             </div>
@@ -167,7 +166,6 @@
                     <% if (doctor.href) { %><a class="schedule-doctor-card" href="<%= doctor.href %>" style="<%= doctor.css %>" aria-label="<%= name %>：查看<%= doctor.name %>介紹"><% } else { %><div class="schedule-doctor-card" style="<%= doctor.css %>"><% } %>
                       <span class="font-bold text-base block"><%= name %></span>
                       <% if (note) { %><span class="text-xs block mt-0.5"><span class="whitespace-pre-line"><%= note %></span></span><% } %>
-                      <% if (style === "special") { %><span class="text-xs block mt-0.5 font-medium">特殊門診</span><% } %>
                       <% if (doctor.href) { %><span class="text-xs underline block mt-1">查看醫師介紹 ↗</span></a><% } else { %></div><% } %>
                   <% } else { %>
                     <div class="<%= cellClass(style).replace(/hover:\S+|cursor-pointer/g, "").trim() %>">
