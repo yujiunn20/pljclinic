@@ -10,7 +10,7 @@
   const html = data.body_html || data.text || "";
 
   const bodyHtml = `
-    <div><span class="font-bold text-teal-700 mr-2">A:</span><span>${html}</span></div>
+    <div><span class="font-bold text-teal-700 mr-2">A:</span><span>${preserveEditableHtmlLines(html)}</span></div>
   `;
 %>
 

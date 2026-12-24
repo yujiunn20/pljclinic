@@ -9,6 +9,7 @@ import { getClinicInfo, getDb, migrateTeamSchema } from "./data/db.js";
 import liveProgressRouter from "./routes/liveProgress.js";
 import { migrateOnlineServices } from "./data/onlineServices.js";
 import { randomBytes } from "node:crypto";
+import { preserveEditableHtmlLines } from "./services/displayText.js";
 
 const app = express();
 app.set("trust proxy", true);
@@ -479,6 +480,8 @@ app.use(async (req, res, next) => {
   res.locals.bodyExtra = "";
   res.locals.footerExtra = "";
 
+  res.locals.preserveEditableHtmlLines = preserveEditableHtmlLines;
+
   // 安全版 nl2br：先 escape，再把換行轉 <br>
   res.locals.nl2br = (s = "") => {
     const text = String(s ?? "");
@@ -488,7 +491,7 @@ app.use(async (req, res, next) => {
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#039;");
-    return escaped.replace(/\r?\n/g, "<br>");
+    return escaped.replace(/\r\n|\r|\n/g, "<br>");
   };
 
     // Load clinic basic info for frontend/footer/header

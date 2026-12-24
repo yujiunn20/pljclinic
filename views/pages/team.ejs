@@ -107,14 +107,14 @@
 
         <% if ((member.quote || '').trim()) { %>
           <p class="text-gray-600 leading-relaxed text-lg mb-4">
-            <%= member.quote %>
+            <span class="whitespace-pre-line"><%= member.quote %></span>
           </p>
         <% } %>
 
         <% if ((member.intro_html || '').trim()) { %>
           <div class="text-gray-600 leading-relaxed text-justify prose max-w-none">
             <div class = "not-prose">
-              <%- member.intro_html %>
+              <%- preserveEditableHtmlLines(member.intro_html) %>
             </div>
           </div>
         <% } else { %>
@@ -142,7 +142,7 @@
                   <div>
                     <h4 class="font-bold text-gray-800 text-lg"><%= e.title %></h4>
                     <% if ((e.detail || '').trim()) { %>
-                      <p class="text-sm text-gray-500 mt-1"><%= e.detail %></p>
+                      <p class="text-sm text-gray-500 mt-1"><span class="whitespace-pre-line"><%= e.detail %></span></p>
                     <% } %>
                   </div>
                 </div>
@@ -171,7 +171,7 @@
                   <span class="text-gray-400 w-32 flex-shrink-0 text-sm">
                     <%= (c.category || '').trim() || '項目' %>
                   </span>
-                  <span class="text-gray-700 font-medium"><%= c.text %></span>
+                  <span class="text-gray-700 font-medium"><span class="whitespace-pre-line"><%= c.text %></span></span>
                 </li>
               <% }) %>
             </ul>

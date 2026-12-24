@@ -15,7 +15,7 @@
             <h1 class="text-2xl font-bold mb-2 text-text-dark">線上預約與諮詢</h1>
             <div class="text-text-gray mb-8 leading-relaxed">
               <% if (consultIntroHtml && consultIntroHtml.trim()) { %>
-                <%- consultIntroHtml %>
+                <%- preserveEditableHtmlLines(consultIntroHtml) %>
               <% } else { %>
                 歡迎使用<%= clinicName %>線上服務。<br>
                 請加入我們的 LINE 官方帳號，<br>

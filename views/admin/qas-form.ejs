@@ -120,7 +120,7 @@ const v = (x, fallback='') => (typeof x === 'undefined' || x === null) ? fallbac
         </div>
 <textarea id="simpleHtml" rows="4"
                   class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40"
-                  placeholder="可輸入 HTML；例如用 <br> 換行"><%= v(content0.body_html, v(content0.text)) %></textarea>
+                  placeholder="可直接按 Enter 換行；也支援 HTML（例如 <br>）"><%= v(content0.body_html, v(content0.text)) %></textarea>
       </div>
 
       <!-- list -->
@@ -159,7 +159,7 @@ const v = (x, fallback='') => (typeof x === 'undefined' || x === null) ? fallbac
         </div>
 <textarea id="noticeMainHtml" rows="3"
                     class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40"
-                    placeholder="可輸入 HTML；例如用 <br> 換行"><%= v(content0.main_html, v(content0.main)) %></textarea>
+                    placeholder="可直接按 Enter 換行；也支援 HTML（例如 <br>）"><%= v(content0.main_html, v(content0.main)) %></textarea>
         </div>
 
         <div class="rounded-xl border border-orange-200 bg-orange-50 p-4 space-y-3">
@@ -237,7 +237,7 @@ const v = (x, fallback='') => (typeof x === 'undefined' || x === null) ? fallbac
         <textarea id="footerHtml" rows="3"
                   class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40"
                   placeholder="例：<i class=&quot;fas fa-info-circle mr-1&quot;></i> 提醒您：..."><%= v(content0.footer_html) %></textarea>
-        <div class="text-xs text-slate-500">支援少量 HTML（粗體、換行、icon）；送出時會在後端 sanitize。</div>
+        <div class="text-xs text-slate-500">可直接按 Enter 換行，也支援少量 HTML（粗體、換行、icon）；送出時會在後端 sanitize。</div>
       </div>
 
 <!-- 最終送出的 content(JSON) -->

@@ -72,11 +72,11 @@
 
     <div class="relative z-20 text-center text-white space-y-4 px-6">
       <h1 class="text-4xl md:text-6xl font-serif tracking-widest">
-        <%= S.hero_title || "關於我們" %>
+        <span class="whitespace-pre-line"><%= S.hero_title || "關於我們" %></span>
       </h1>
       <div class="w-12 h-1 bg-white mx-auto"></div>
       <p class="text-lg md:text-xl opacity-90">
-        <%= S.hero_subtitle || "About Peilija Clinic" %>
+        <span class="whitespace-pre-line"><%= S.hero_subtitle || "About Peilija Clinic" %></span>
       </p>
     </div>
   </section>
@@ -120,10 +120,10 @@
                     <div class="absolute <%= captionPosClass(block.caption_position) %> bg-white/95 px-4 py-2 rounded-lg shadow-md border-l-4"
                          style="border-color:#72bdb2;">
                       <% if (block.caption_title) { %>
-                        <p class="font-bold text-gray-800"><%= block.caption_title %></p>
+                        <p class="font-bold text-gray-800"><span class="whitespace-pre-line"><%= block.caption_title %></span></p>
                       <% } %>
                       <% if (block.caption_subtitle) { %>
-                        <p class="text-xs text-gray-500"><%= block.caption_subtitle %></p>
+                        <p class="text-xs text-gray-500"><span class="whitespace-pre-line"><%= block.caption_subtitle %></span></p>
                       <% } %>
                     </div>
                   <% } %>
@@ -133,10 +133,10 @@
                   <div class="mt-4 inline-block bg-white px-4 py-2 rounded-lg shadow-sm border-l-4"
                        style="border-color:#72bdb2;">
                     <% if (block.caption_title) { %>
-                      <p class="font-bold text-gray-800"><%= block.caption_title %></p>
+                      <p class="font-bold text-gray-800"><span class="whitespace-pre-line"><%= block.caption_title %></span></p>
                     <% } %>
                     <% if (block.caption_subtitle) { %>
-                      <p class="text-xs text-gray-500"><%= block.caption_subtitle %></p>
+                      <p class="text-xs text-gray-500"><span class="whitespace-pre-line"><%= block.caption_subtitle %></span></p>
                     <% } %>
                   </div>
                 <% } %>
@@ -146,14 +146,14 @@
             <!-- Content -->
             <div class="w-full <%= block.image_path ? 'md:w-2/3' : 'md:w-full' %>">
               <% if (block.block_title) { %>
-                <h2 class="text-2xl md:text-3xl font-serif mb-4 text-gray-800"><%= block.block_title %></h2>
+                <h2 class="text-2xl md:text-3xl font-serif mb-4 text-gray-800"><span class="whitespace-pre-line"><%= block.block_title %></span></h2>
               <% } %>
               <% if (block.block_subtitle) { %>
-                <p class="text-gray-500 mb-6"><%= block.block_subtitle %></p>
+                <p class="text-gray-500 mb-6"><span class="whitespace-pre-line"><%= block.block_subtitle %></span></p>
               <% } %>
 
               <div class="prose prose-gray max-w-none">
-                <%- block.content_html || "" %>
+                <%- preserveEditableHtmlLines(block.content_html || "") %>
               </div>
             </div>
 
@@ -169,12 +169,12 @@
           <!-- 標題 -->
           <% if (block.block_subtitle) { %>
             <div class="text-xs md:text-sm tracking-[0.45em] text-[#72bdb2] font-medium mb-4">
-              <%= block.block_subtitle %>
+              <span class="whitespace-pre-line"><%= block.block_subtitle %></span>
             </div>
           <% } %>
           
           <h3 class="text-3xl md:text-4xl font-serif text-gray-900 mb-14">
-            <%= block.block_title || "核心價值，藏在名字裡" %>
+            <span class="whitespace-pre-line"><%= block.block_title || "核心價值，藏在名字裡" %></span>
           </h3>
         
           <!-- 三欄 -->
@@ -234,7 +234,7 @@
             </div>
             <div class="flex-1">
               <h3 class="font-bold text-gray-900 mb-2">診所地址</h3>
-              <p class="text-gray-700 leading-relaxed"><%= I.address || "（尚未設定）" %></p>
+              <p class="text-gray-700 leading-relaxed"><span class="whitespace-pre-line"><%= I.address || "（尚未設定）" %></span></p>
 
               <% if (I.google_map_url) { %>
                 <a class="inline-flex items-center gap-2 mt-3 text-sm font-bold text-[#2b7f73] hover:underline"
@@ -255,7 +255,7 @@
             <div class="flex-1">
               <h3 class="font-bold text-gray-900 mb-3">交通建議</h3>
               <div class="prose prose-sm prose-gray max-w-none">
-                <%- I.transport_html || "<p class='text-gray-500'>（尚未設定）</p>" %>
+                <%- preserveEditableHtmlLines(I.transport_html || "<p class='text-gray-500'>（尚未設定）</p>") %>
               </div>
             </div>
           </div>
@@ -270,7 +270,7 @@
             <div class="flex-1">
               <h3 class="font-bold text-gray-900 mb-3">停車資訊</h3>
               <div class="prose prose-sm prose-gray max-w-none">
-                <%- I.parking_html || "<p class='text-gray-500'>（尚未設定）</p>" %>
+                <%- preserveEditableHtmlLines(I.parking_html || "<p class='text-gray-500'>（尚未設定）</p>") %>
               </div>
             </div>
           </div>

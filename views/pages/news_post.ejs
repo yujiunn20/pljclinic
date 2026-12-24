@@ -87,7 +87,7 @@
           </h1>
 
           <% if (post.excerpt) { %>
-            <p class="text-slate-600 leading-relaxed mb-6"><%= post.excerpt %></p>
+            <p class="text-slate-600 leading-relaxed mb-6"><span class="whitespace-pre-line"><%= post.excerpt %></span></p>
           <% } %>
 
           <!-- 分享區 -->
@@ -148,13 +148,13 @@
             <% (blocks || []).forEach(b => { %>
 
               <% if (b.block_type === 'text') { %>
-                <div class="mb-6"><%- (b.data?.html || '') %></div>
+                <div class="mb-6"><%- preserveEditableHtmlLines((b.data?.html || '')) %></div>
 
               <% } else if (b.block_type === 'image') { %>
                 <figure class="my-8">
                   <img src="<%= b.data?.src || '' %>" alt="<%= b.data?.alt || '' %>" class="w-full rounded-xl border border-slate-100">
                   <% if (b.data?.caption) { %>
-                    <figcaption class="mt-2 text-sm text-slate-500"><%= b.data.caption %></figcaption>
+                    <figcaption class="mt-2 text-sm text-slate-500"><span class="whitespace-pre-line"><%= b.data.caption %></span></figcaption>
                   <% } %>
                 </figure>
 

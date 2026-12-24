@@ -166,7 +166,7 @@
                   <% } else if (doctor) { %>
                     <% if (doctor.href) { %><a class="schedule-doctor-card" href="<%= doctor.href %>" style="<%= doctor.css %>" aria-label="<%= name %>：查看<%= doctor.name %>介紹"><% } else { %><div class="schedule-doctor-card" style="<%= doctor.css %>"><% } %>
                       <span class="font-bold text-base block"><%= name %></span>
-                      <% if (note) { %><span class="text-xs block mt-0.5"><%= note %></span><% } %>
+                      <% if (note) { %><span class="text-xs block mt-0.5"><span class="whitespace-pre-line"><%= note %></span></span><% } %>
                       <% if (style === "special") { %><span class="text-xs block mt-0.5 font-medium">特殊門診</span><% } %>
                       <% if (doctor.href) { %><span class="text-xs underline block mt-1">查看醫師介紹 ↗</span></a><% } else { %></div><% } %>
                   <% } else { %>
@@ -174,12 +174,12 @@
                       <% if (style === "special") { %>
                         <span class="font-bold text-base text-amber-800 block"><%= name %></span>
                         <% if (note) { %>
-                          <span class="text-xs text-amber-700 font-medium block mt-0.5"><%= note %></span>
+                          <span class="text-xs text-amber-700 font-medium block mt-0.5"><span class="whitespace-pre-line"><%= note %></span></span>
                         <% } %>
                       <% } else { %>
                         <span class="font-bold text-lg text-gray-800"><%= name %></span>
                         <% if (note) { %>
-                          <div class="text-xs text-gray-500 font-medium mt-0.5"><%= note %></div>
+                          <div class="text-xs text-gray-500 font-medium mt-0.5"><span class="whitespace-pre-line"><%= note %></span></div>
                         <% } %>
                       <% } %>
                     </div>
@@ -204,11 +204,11 @@
               <li class="flex items-start gap-2">
                 <span class="bg-red-100 text-red-600 px-2 py-0.5 rounded text-xs font-bold border border-red-200 mt-0.5">重要</span>
                 <span class="font-bold text-gray-700">
-                  <span class="mr-1">⚠️</span><%= n.text %>
+                  <span class="mr-1">⚠️</span><span class="whitespace-pre-line"><%= n.text %></span>
                 </span>
               </li>
             <% } else { %>
-              <li><%= n.text %></li>
+              <li><span class="whitespace-pre-line"><%= n.text %></span></li>
             <% } %>
           <% }) %>
         </ul>

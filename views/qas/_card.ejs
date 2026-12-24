@@ -41,7 +41,7 @@
     </div>
 
     <h2 class="text-xl font-bold text-slate-800 mb-3 hover:text-teal-600 transition cursor-pointer">
-      Q: <%= q.title %>
+      Q: <span class="whitespace-pre-line"><%= q.title %></span>
     </h2>
 
     <div class="prose prose-slate text-slate-600 leading-relaxed w-full">
@@ -50,7 +50,7 @@
 
     <% if (footerHtml && footerHtml.trim()) { %>
       <div class="mt-4 text-sm text-slate-500 bg-slate-50 p-3 rounded-lg border-l-4 border-slate-300">
-        <%- footerHtml %>
+        <%- preserveEditableHtmlLines(footerHtml) %>
       </div>
     <% } %>
   </div>

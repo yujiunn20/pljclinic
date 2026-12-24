@@ -17,15 +17,15 @@
     .replaceAll('"',"&quot;")
     .replaceAll("'","&#39;");
 
-  const li = items.map(t => `<li>${esc(t)}</li>`).join("");
+  const li = items.map(t => `<li class="whitespace-pre-line">${esc(t)}</li>`).join("");
 
   const mainHtml = data.main_html || data.main || "";
 
   const bodyHtml = `
-    <div class="mb-4"><span class="font-bold text-teal-700 mr-2">A:</span><span>${mainHtml}</span></div>
+    <div class="mb-4"><span class="font-bold text-teal-700 mr-2">A:</span><span>${preserveEditableHtmlLines(mainHtml)}</span></div>
 
     <div class="mt-4 bg-orange-50 border-l-4 border-orange-400 p-4 rounded-r-lg text-sm text-slate-700">
-      <p class="font-bold text-orange-800 mb-1"><i class="fas fa-exclamation-triangle mr-1"></i> ${esc(notice.title || "")}</p>
+      <p class="font-bold text-orange-800 mb-1"><i class="fas fa-exclamation-triangle mr-1"></i> <span class="whitespace-pre-line">${esc(notice.title || "")}</span></p>
       <ul class="list-disc list-inside space-y-1 ml-1 opacity-90">${li}</ul>
     </div>
   `;

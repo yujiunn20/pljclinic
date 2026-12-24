@@ -26,13 +26,13 @@
     return `
       <li class="flex items-start">
         ${iconHtml}
-        <span><strong>${label}${label ? "：" : ""}</strong>${htmlPart}</span>
+        <span><strong class="whitespace-pre-line">${label}${label ? "：" : ""}</strong>${preserveEditableHtmlLines(htmlPart)}</span>
       </li>
     `;
   }).join("");
 
   const bodyHtml = `
-    <div class="mb-2"><span class="font-bold text-teal-700 mr-2">A:</span>${intro}</div>
+    <div class="mb-2"><span class="font-bold text-teal-700 mr-2">A:</span>${preserveEditableHtmlLines(intro)}</div>
     <ul class="list-none space-y-2 mt-3 ml-1">${li}</ul>
   `;
 %>

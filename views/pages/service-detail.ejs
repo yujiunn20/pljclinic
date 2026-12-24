@@ -40,10 +40,10 @@
           <p class="text-sm text-slate-500">診療項目</p>
           <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900"><%= service.title %></h1>
           <% if (service.subtitle) { %>
-            <p class="mt-2 text-lg text-slate-600"><%= service.subtitle %></p>
+            <p class="mt-2 text-lg text-slate-600"><span class="whitespace-pre-line"><%= service.subtitle %></span></p>
           <% } %>
           <% if (service.desc) { %>
-            <p class="mt-4 text-slate-600 leading-relaxed"><%= service.desc %></p>
+            <p class="mt-4 text-slate-600 leading-relaxed"><span class="whitespace-pre-line"><%= service.desc %></span></p>
           <% } %>
         </div>
 
@@ -65,7 +65,7 @@
             <div class="bg-white border border-slate-200 rounded-xl p-4">
               <div class="font-semibold text-slate-900"><%= it.label %></div>
               <% if (it.detail) { %>
-                <div class="mt-1 text-slate-600 text-sm leading-relaxed"><%= it.detail %></div>
+                <div class="mt-1 text-slate-600 text-sm leading-relaxed"><span class="whitespace-pre-line"><%= it.detail %></span></div>
               <% } %>
             </div>
           <% }) %>
@@ -85,7 +85,7 @@
 
       <% if (b.block_type === "text") { %>
         <article class="prose prose-slate max-w-none">
-          <%- (b.data && b.data.html) ? b.data.html : "" %>
+          <%- preserveEditableHtmlLines((b.data && b.data.html) ? b.data.html : "") %>
         </article>
 
       <% } else if (b.block_type === "image") { %>
@@ -96,7 +96,7 @@
             class="w-full h-auto"
           />
           <% if (b.data && b.data.caption) { %>
-            <figcaption class="px-5 py-4 text-sm text-slate-600"><%= b.data.caption %></figcaption>
+            <figcaption class="px-5 py-4 text-sm text-slate-600"><span class="whitespace-pre-line"><%= b.data.caption %></span></figcaption>
           <% } %>
         </figure>
 

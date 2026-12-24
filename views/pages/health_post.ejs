@@ -80,7 +80,7 @@
 
             <% if (post.excerpt) { %>
               <p class="mt-4 text-gray-600 leading-relaxed">
-                <%= post.excerpt %>
+                <span class="whitespace-pre-line"><%= post.excerpt %></span>
               </p>
             <% } %>
 
@@ -149,7 +149,7 @@
 
               <% if (b.block_type === "text") { %>
                 <div class="prose max-w-none">
-                  <%- data.html || b.html || "" %>
+                  <%- preserveEditableHtmlLines(data.html || b.html || "") %>
                 </div>
 
               <% } else if (b.block_type === "image") { %>
@@ -160,7 +160,7 @@
                     class="w-full rounded-lg border border-gray-100">
                   <% if (data.caption || b.caption) { %>
                     <figcaption class="text-sm text-gray-500">
-                      <%= data.caption || b.caption %>
+                      <span class="whitespace-pre-line"><%= data.caption || b.caption %></span>
                     </figcaption>
                   <% } %>
                 </figure>
@@ -181,7 +181,7 @@
                       allowfullscreen></iframe>
                   </div>
                   <% if (data.caption || b.caption) { %>
-                    <div class="text-sm text-gray-500"><%= data.caption || b.caption %></div>
+                    <div class="text-sm text-gray-500"><span class="whitespace-pre-line"><%= data.caption || b.caption %></span></div>
                   <% } %>
                 </div>
 
