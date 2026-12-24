@@ -25,6 +25,12 @@
   </div>
 <% } %>
 
+<style>
+  .schedule-doctor-card { display:block; padding:.5rem .35rem; border:1px solid var(--doctor-border); border-left-width:4px; background:var(--doctor-bg); color:var(--doctor-text); border-radius:.5rem; overflow-wrap:anywhere; }
+  a.schedule-doctor-card:hover, a.schedule-doctor-card:focus-visible { box-shadow:0 2px 8px #0002; outline:2px solid var(--doctor-text); outline-offset:2px; }
+  .schedule-doctor-legend { display:inline-flex; align-items:center; gap:.35rem; background:var(--doctor-bg); color:var(--doctor-text); border:1px solid var(--doctor-border); border-radius:999px; padding:.25rem .65rem; }
+  .schedule-doctor-legend::before { content:""; width:.65rem; height:.65rem; border-radius:50%; background:var(--doctor-text); }
+</style>
 <!-- Schedule Table Section -->
 <div class="bg-white rounded-2xl shadow-lg border-t-4 border-primary overflow-hidden">
     <!-- Table Controls/Legend -->
@@ -36,14 +42,21 @@
             </h2>
         </div>
         <div class="flex flex-wrap gap-3 text-sm">
+            <% (typeof doctorLegend !== "undefined" ? doctorLegend : []).forEach(doctor => { %>
+              <span class="schedule-doctor-legend font-medium" style="<%= doctor.css %>"><%= doctor.name %></span>
+            <% }) %>
             <div class="flex items-center gap-1.5 px-3 py-1 bg-primary-light text-primary-dark rounded-full font-medium">
-                <span class="w-2 h-2 rounded-full bg-primary"></span> 正常看診
+                <span class="w-2 h-2 rounded-full bg-primary"></span> 其他正常看診
             </div>
+            <div class="flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-800 rounded-full"><span class="w-2 h-2 rounded-full bg-amber-500"></span> 特殊門診</div>
             <div class="flex items-center gap-1.5 px-3 py-1 bg-gray-100 text-gray-500 rounded-full">
                 <span class="w-2 h-2 rounded-full bg-gray-400"></span> 休診/未開診
             </div>
         </div>
     </div>
+    <% if (typeof doctorLegend !== "undefined" && doctorLegend.some(doctor => doctor.href)) { %>
+      <p class="px-6 md:px-8 py-3 text-sm text-gray-600">點選有「查看醫師介紹」的看診區塊，即可查看醫師資料。</p>
+    <% } %>
     <!-- The Table -->
     <div class="table-container overflow-x-auto -mx-6 px-6">
         <table class="w-full text-center border-collapse min-w-[800px]">
@@ -145,12 +158,19 @@
                    const note = cell.note;
                    const style = cell.style || "off"; // 沒資料就當休診/未開診
                    const isOff = !name || style === "off";
+                   const doctor = cell.doctor;
               %>
                 <td class="p-4 <%= (d===2 || d===4 || d===6) ? 'bg-gray-50/50' : '' %> align-middle <%= d===7 ? 'bg-red-50/30' : '' %>">
                   <% if (isOff) { %>
                     <span class="text-gray-400 text-sm font-medium">休診</span>
+                  <% } else if (doctor) { %>
+                    <% if (doctor.href) { %><a class="schedule-doctor-card" href="<%= doctor.href %>" style="<%= doctor.css %>" aria-label="<%= name %>：查看<%= doctor.name %>介紹"><% } else { %><div class="schedule-doctor-card" style="<%= doctor.css %>"><% } %>
+                      <span class="font-bold text-base block"><%= name %></span>
+                      <% if (note) { %><span class="text-xs block mt-0.5"><%= note %></span><% } %>
+                      <% if (style === "special") { %><span class="text-xs block mt-0.5 font-medium">特殊門診</span><% } %>
+                      <% if (doctor.href) { %><span class="text-xs underline block mt-1">查看醫師介紹 ↗</span></a><% } else { %></div><% } %>
                   <% } else { %>
-                    <div class="<%= cellClass(style) %>">
+                    <div class="<%= cellClass(style).replace(/hover:\S+|cursor-pointer/g, "").trim() %>">
                       <% if (style === "special") { %>
                         <span class="font-bold text-base text-amber-800 block"><%= name %></span>
                         <% if (note) { %>

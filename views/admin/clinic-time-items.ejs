@@ -2,6 +2,7 @@
 
   <div class="bg-white border border-slate-200 rounded-2xl p-4">
     <div class="font-semibold mb-3">新增選項</div>
+    <p class="text-sm text-slate-500 mb-3">醫師類型可選擇對應的醫療團隊成員。相同醫師會使用同一顏色，點選前台診次即可查看介紹。未指定時只會自動連結可明確辨識的名稱。</p>
 
     <form method="POST" action="/admin/clinic-time/items" class="grid md:grid-cols-5 gap-3 items-end">
       <div class="md:col-span-2">
@@ -34,6 +35,13 @@
       </div>
 
       <div class="md:col-span-5">
+        <label class="block text-sm text-slate-600 mb-1">對應醫師（類型 doctor 才適用）</label>
+        <select name="team_member_id" class="w-full border rounded-lg px-3 py-2">
+          <option value="">自動比對名稱</option>
+          <% teamMembers.forEach(m => { %><option value="<%= m.id %>"><%= m.name %><%= Number(m.is_active) !== 1 ? "（未啟用）" : "" %></option><% }) %>
+        </select>
+      </div>
+      <div class="md:col-span-5">
         <label class="block text-sm text-slate-600 mb-1">預設附註（可空）</label>
         <input name="note" class="w-full border rounded-lg px-3 py-2" placeholder="預約制 / 限掛 / ..." />
       </div>
@@ -54,6 +62,7 @@
           <th class="border p-2 text-left w-56">名稱</th>
           <th class="border p-2 text-left">附註</th>
           <th class="border p-2 text-center w-32">kind</th>
+          <th class="border p-2 text-center w-40">對應醫師</th>
           <th class="border p-2 text-center w-32">style</th>
           <th class="border p-2 text-center w-24">排序</th>
           <th class="border p-2 text-center w-24">啟用</th>
@@ -84,6 +93,12 @@
                 </select>
               </td>
 
+              <td class="border p-2 text-center">
+                <select name="team_member_id" class="w-full border rounded-lg px-2 py-2">
+                  <option value="">自動比對名稱</option>
+                  <% teamMembers.forEach(m => { %><option value="<%= m.id %>" <%= Number(it.team_member_id) === Number(m.id) ? "selected" : "" %>><%= m.name %><%= Number(m.is_active) !== 1 ? "（未啟用）" : "" %></option><% }) %>
+                </select>
+              </td>
               <td class="border p-2 text-center">
                 <select name="style" class="border rounded-lg px-2 py-2">
                   <option value="normal" <%= it.style==='normal'?'selected':'' %>>normal</option>

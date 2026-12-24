@@ -1990,14 +1990,26 @@ router.post("/clinic-time/notes/:id/delete", async (req, res, next) => {
 // Admin: Schedule Items (可選內容管理)
 // ===============================
 
+// Only existing team members can be assigned to a doctor schedule item.
+async function scheduleTeamMemberId(kind, rawId) {
+  if (kind !== "doctor" || rawId == null || rawId === "") return null;
+  const id = Number(rawId);
+  if (!Number.isSafeInteger(id) || id < 1 || !(await getTeamMember(id))) {
+    throw new Error("無效的醫療團隊成員");
+  }
+  return id;
+}
+
 router.get("/clinic-time/items", async (req, res, next) => {
   try {
     const items = await listScheduleItems({ includeInactive: true });
+    const teamMembers = await listTeamMembers();
     res.render("admin/clinic-time-items", {
       layout: "layouts/admin-layout",
       title: "門診內容選項",
       active: "clinic_time",
       items,
+      teamMembers,
     });
   } catch (err) {
     next(err);
@@ -2006,8 +2018,9 @@ router.get("/clinic-time/items", async (req, res, next) => {
 
 router.post("/clinic-time/items", async (req, res, next) => {
   try {
-    const { name, note, kind, style, sort_order } = req.body;
+    const { name, note, kind, style, sort_order, team_member_id } = req.body;
     await createScheduleItem({
+      team_member_id: await scheduleTeamMemberId(kind, team_member_id),
       name: (name || "").trim(),
       note: (note || "").trim() || null,
       kind: kind || "service",
@@ -2023,9 +2036,10 @@ router.post("/clinic-time/items", async (req, res, next) => {
 router.post("/clinic-time/items/:id/update", async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    const { name, note, kind, style, sort_order, is_active } = req.body;
+    const { name, note, kind, style, sort_order, is_active, team_member_id } = req.body;
 
     await updateScheduleItem(id, {
+      team_member_id: await scheduleTeamMemberId(kind, team_member_id),
       name: (name || "").trim(),
       note: (note || "").trim() || null,
       kind,

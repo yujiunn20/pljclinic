@@ -383,6 +383,12 @@ async function migrateScheduleTables() {
     )
   `);
 
+  // Optional link to an existing medical-team profile (safe for existing databases).
+  const itemColumns = await db.all("PRAGMA table_info(clinic_schedule_items)");
+  if (!itemColumns.some(column => column.name === "team_member_id")) {
+    await db.run("ALTER TABLE clinic_schedule_items ADD COLUMN team_member_id INTEGER REFERENCES team_members(id) ON DELETE SET NULL");
+  }
+
   await db.run(`
     CREATE INDEX IF NOT EXISTS idx_csi_active_sort
     ON clinic_schedule_items(is_active, sort_order, id)

@@ -16,6 +16,8 @@ import {
   listHomeEmpowerCards
 } from "../data/db.js";
 
+import { buildScheduleDoctorDisplay } from "../services/scheduleDoctors.js";
+
 const router = Router();
 
 async function dbGet(db, sql, params = []) {
@@ -813,6 +815,7 @@ router.get("/clinic-time", async (req, res, next) => {
     if (week) {
       slots = await getScheduleSlots(week.id);
       const grid = await getScheduleGrid(week.id);
+      const { cells: doctorCells, legend: doctorLegend } = buildScheduleDoctorDisplay(grid, await listTeamMembers());
 
       const sd = new Date(week.start_date + "T00:00:00");
       const ed = new Date(sd);
@@ -832,6 +835,7 @@ router.get("/clinic-time", async (req, res, next) => {
           name: r.item_name || null,
           note: (r.override_note || r.item_note || null),
           style: (r.item_style || "normal"), // normal/special/off
+          doctor: doctorCells.get(`${r.slot_key}|${r.dow}`) || null,
         };
       }
 
@@ -863,6 +867,7 @@ router.get("/clinic-time", async (req, res, next) => {
         startDate: week.start_date,
         slots,
         gridBySlot,
+        doctorLegend,
         announcement: ann && annImages.length ? ann : null,
         announcementImages: annImages,
         notes,
@@ -878,6 +883,7 @@ router.get("/clinic-time", async (req, res, next) => {
       startDate: null,
       slots,
       gridBySlot,
+      doctorLegend: [],
       announcement: null,
       announcementImages: [],
       notes,

@@ -449,12 +449,12 @@ export async function listScheduleItems({ includeInactive = false } = {}) {
   );
 }
 
-export async function createScheduleItem({ name, note = null, kind = "service", style = "normal", sort_order = 0 }) {
+export async function createScheduleItem({ name, note = null, kind = "service", style = "normal", sort_order = 0, team_member_id = null }) {
   const db = await getDb();
   const r = await db.run(
-    `INSERT INTO clinic_schedule_items(name, note, kind, style, is_active, sort_order, created_at, updated_at)
-     VALUES(?,?,?,?,1,?, datetime('now'), datetime('now'))`,
-    [name, note, kind, style, sort_order]
+    `INSERT INTO clinic_schedule_items(name, note, kind, style, is_active, sort_order, team_member_id, created_at, updated_at)
+     VALUES(?,?,?,?,1,?,?, datetime('now'), datetime('now'))`,
+    [name, note, kind, style, sort_order, kind === "doctor" ? team_member_id : null]
   );
   return r.lastID;
 }
@@ -468,6 +468,7 @@ export async function updateScheduleItem(id, patch) {
     name: patch.name ?? cur.name,
     note: patch.note !== undefined ? patch.note : cur.note,
     kind: patch.kind ?? cur.kind,
+    team_member_id: patch.team_member_id !== undefined ? patch.team_member_id : cur.team_member_id,
     style: patch.style ?? cur.style,
     is_active: patch.is_active ?? cur.is_active,
     sort_order: patch.sort_order ?? cur.sort_order,
@@ -475,9 +476,9 @@ export async function updateScheduleItem(id, patch) {
 
   await db.run(
     `UPDATE clinic_schedule_items
-     SET name=?, note=?, kind=?, style=?, is_active=?, sort_order=?, updated_at=datetime('now')
+     SET name=?, note=?, kind=?, style=?, is_active=?, sort_order=?, team_member_id=?, updated_at=datetime('now')
      WHERE id=?`,
-    [next.name, next.note, next.kind, next.style, next.is_active, next.sort_order, id]
+    [next.name, next.note, next.kind, next.style, next.is_active, next.sort_order, next.kind === "doctor" ? next.team_member_id : null, id]
   );
 }
 
@@ -503,7 +504,7 @@ export async function getScheduleGrid(weekId) {
   return db.all(
     `SELECT
         c.week_id, c.slot_key, c.dow, c.item_id, c.override_note,
-        i.name AS item_name, i.note AS item_note, i.kind AS item_kind, i.style AS item_style
+        i.name AS item_name, i.note AS item_note, i.kind AS item_kind, i.style AS item_style, i.team_member_id
      FROM clinic_schedule_cells c
      LEFT JOIN clinic_schedule_items i ON i.id = c.item_id
      WHERE c.week_id = ?
